@@ -49,7 +49,7 @@ Click your file to download it, or see everything on the [Releases page](../../r
 
 | System | File | How to open |
 |---|---|---|
-| Windows | [SubLab-4.0.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Windows.zip) | Unzip it and run the .exe. If Windows warns you, click More info, then Run anyway |
+| Windows | [SubLab-4.0.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Windows.zip) | Right click it, pick **Extract All**, then run Sub Lab.exe inside the new folder. If it says ffmpeg.dll wasn't found, it's still in the zip. If Windows warns you, click More info, then Run anyway |
 | Mac (Apple chip, M1 or newer) | [SubLab-4.0.0-Mac-AppleSilicon.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Mac-AppleSilicon.zip) | Unzip, drag Sub Lab to Applications |
 | Mac (Intel) | [SubLab-4.0.0-Mac-Intel.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Mac-Intel.zip) | Unzip, drag Sub Lab to Applications |
 | Linux | [SubLab-4.0.0.AppImage](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0.AppImage) | Make it executable and run it |
