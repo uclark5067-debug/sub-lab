@@ -12,10 +12,10 @@ ol{margin:16px 0 18px;padding-left:22px;color:#d6d6dc}li{margin:6px 0}.back{back
 <section id="ask"><h1>What are you on?</h1><div class="pick" id="pick"></div></section>
 <section id="one" hidden><h1 id="t"></h1><div id="b"></div><ol id="s"></ol><p class="note" id="n"></p><button class="back" id="k" type="button">I'm on something else</button></section>
 </main><script>
-{const $=i=>document.getElementById(i),REL='https://github.com/uclark5067-debug/sub-lab/releases/download/v3.6.0/SubLab-3.6.0',
+{const $=i=>document.getElementById(i),REL='https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0',
 /* each one: name, buttons [label, part of the file name, link if the newest can't be looked up], steps, note */
 D={iphone:['iPhone',[['Get it for iPhone and iPad',null,'../ios/']],['Open it in Safari','Tap Share, then Add to Home Screen','Open Sub Lab from the new icon']],
-android:['Android',[['Download for Android',/\.apk$/,REL+'.apk']],['Tap the file when it finishes','Allow the install if your phone asks'],"Nothing happens? Open this page in Chrome. The little browser inside TikTok can block downloads."],
+android:['Android',[['Download for Android',/\.apk$/,REL+'.apk']],['Tap the file when it finishes','Allow the install if your phone asks','Had the old one? This installs next to it. Move your builds with Menu, Share code'],"Nothing happens? Open this page in Chrome. The little browser inside TikTok can block downloads."],
 windows:['Windows',[['Download for Windows',/Windows\.zip$/,REL+'-Windows.zip']],['Unzip it','Run the .exe','If Windows warns you, click More info, then Run anyway']],
 linux:['Linux',[['Download the AppImage',/\.AppImage$/,REL+'.AppImage'],['Debian, Ubuntu or Mint: get the .deb',/deb\.zip$/,REL+'-deb.zip']],['Right click the file and allow it to run as a program','Open it']],
 mac:['Mac',[['Mac with an M chip',/AppleSilicon\.zip$/,REL+'-Mac-AppleSilicon.zip'],['Mac with an Intel chip',/Intel\.zip$/,REL+'-Mac-Intel.zip']],['Unzip it','Drag Sub Lab to Applications']]},
