@@ -118,7 +118,7 @@ const knob=el(`<div id="nuiKnob">
 const dock=el(`<div id="nuiDock">
  <div class="nd-grab" aria-hidden="true"></div>
  <div class="nd-head"><div class="nd-tabs" role="tablist"></div><button type="button" class="nd-all">${ico.gear}<span>All settings</span></button></div>
- <div class="nd-body"></div>
+ <div class="nd-bw"><button type="button" class="nd-arr l" aria-label="Scroll left" tabindex="-1">‹</button><div class="nd-body"></div><button type="button" class="nd-arr r" aria-label="Scroll right" tabindex="-1">›</button></div>
  <button type="button" class="nd-done">Done</button></div>`);
 const home=el(`<div id="nuiHome">
  <div class="nh-db"><b id="nhDb">0.0</b><span id="nhLine">Turn it up</span></div>
@@ -147,6 +147,22 @@ function mount(){
  dock.querySelector('.nd-body').addEventListener('click',onBody);
  dock.querySelector('.nd-body').addEventListener('input',onBodyInput);
  dock.querySelector('.nd-body').addEventListener('change',onBodyInput);
+ const bodyEl=dock.querySelector('.nd-body');
+ // mouse wheel scrolls sideways: the row under the pointer first, then the whole bar
+ dock.addEventListener('wheel',e=>{if(PHONE||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;
+   const tabs=e.target.closest('.nd-tabs');if(tabs){tabs.scrollLeft+=d;e.preventDefault();return}
+   const row=e.target.closest('.ng-row');for(const el of [row,bodyEl]){if(!el)continue;const m=el.scrollWidth-el.clientWidth;if(m<=1)continue;if((d>0&&el.scrollLeft<m-1)||(d<0&&el.scrollLeft>0)){el.scrollLeft+=d*1.2;e.preventDefault();arrows();return}}},{passive:false});
+ // click and drag to scroll
+ let dr=null,moved=false;
+ dock.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;if(e.target.closest('input,.ng-arr,.nd-all'))return;const el=e.target.closest('.ng-row,.nd-tabs')||bodyEl;
+   const pick=el=>{for(let x=el;x&&x!==dock;x=x.parentElement)if((x.classList.contains('ng-row')||x.classList.contains('nd-tabs')||x===bodyEl)&&x.scrollWidth-x.clientWidth>1)return x;return null};
+   const t=pick(el);if(!t)return;dr={el:t,x:e.clientX,s:t.scrollLeft,id:e.pointerId};moved=false});
+ window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x;if(!moved&&Math.abs(dx)>6){moved=true;dock.classList.add('dragging')}if(moved){dr.el.scrollLeft=dr.s-dx;arrows()}});
+ window.addEventListener('pointerup',()=>{if(dr&&moved)setTimeout(()=>{moved=false},0);dr=null;dock.classList.remove('dragging')});
+ dock.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ // arrow buttons
+ dock.addEventListener('click',e=>{const a=e.target.closest('.ng-arr,.nd-arr');if(!a)return;e.stopPropagation();const el=a.classList.contains('nd-arr')?bodyEl:a.parentElement.querySelector('.ng-row');el.scrollBy({left:(a.classList.contains('l')?-1:1)*Math.max(200,el.clientWidth*.8),behavior:'smooth'});setTimeout(arrows,400)});
+ dock.addEventListener('scroll',()=>arrows(),true);window.addEventListener('resize',arrows);
  // knob
  const hit=knob.querySelector('.nk-hit');let drag=null;
  const angleOf=e=>{const r=hit.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI};
@@ -199,7 +215,7 @@ function render(full){
    lastTab=tab;
    if(full)requestAnimationFrame(()=>{syncState();for(const r of body.querySelectorAll('.ng-row')){const on=r.querySelector('[aria-pressed=true]');if(!on)continue;const a=on.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.right>b.right||a.left<b.left)r.scrollLeft+=a.left-b.left-16}});
  }
- syncState();title();
+ syncState();title();requestAnimationFrame(arrows);
  const at=dock.querySelector(`[data-tab="${tab}"]`);if(full&&at&&at.scrollIntoView)at.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 const sig=def=>def.g.map(g=>{const ks=g.k?[g.k]:g.ks||[];return ks.map(k=>{const e=K(k);return e?(shown(e)?1:0)+(e.tagName==='SELECT'?':'+[...e.options].filter(o=>!o.hidden&&!o.disabled).length:''):'x'}).join(',')+(g.if?String(val(g.if)):'')}).join('|')+(tab==='themes'?opened():'')+(tab==='car'?SHIRT.on+SHIRT.color:'')+(tab==='paint'||tab==='wheels'?val('car.color')+val('car.dc'):'');
@@ -218,7 +234,7 @@ function group(g,i){
      const big=!art;if(!art)art=genArt(g.k,o.value,j);
      return `<button type="button" class="ng-tile${big?' txt':''}" data-k="${g.k}" data-v="${esc(o.value)}"><span class="ng-art" style="background:${art}">${big?`<i>${esc(g.num?o.value:txt.split(' ')[0])}</i>`:''}</span><span class="ng-n">${esc(txt)}</span></button>`}).join('');
    const btn=g.btn&&$(g.btn)?`<button type="button" class="ng-extra" data-click="${g.btn}">${esc(g.btnN)}</button>`:'';
-   return `<section class="ng ng-tiles"><h3>${esc(g.h)}${btn}</h3><div class="ng-row">${tiles}</div></section>`}
+   return `<section class="ng ng-tiles"><h3>${esc(g.h)}${btn}</h3>${sc(`<div class="ng-row">${tiles}</div>`)}</section>`}
  if(g.t==='dots'){const e=K(g.k);if(!e||!shown(e))return '';
    const dots=g.pal.map(c=>`<button type="button" class="ng-dot" data-k="${g.k}" data-v="${c}" aria-label="${c}" style="background:${c}"></button>`).join('')+`<label class="ng-dot ng-pick" aria-label="Any color"><input type="color" data-pick="${g.k}" value="${esc(e.value)}"></label>`;
    return `<section class="ng ng-dots"><h3>${esc(g.h)}</h3><div class="ng-row">${dots}</div></section>`}
@@ -236,9 +252,11 @@ function group(g,i){
  if(g.t==='themes'){const cur=val('car.model');
    const tl=THEMES.map(t=>{const lk=t.lock&&!opened();const carN=t.car?short(tr((K('car.model')&&[...K('car.model').options].find(o=>o.value===t.car)||{}).textContent||'')):tr('Any car');
      return `<button type="button" class="ng-tile ng-theme${lk?' locked':''}" data-theme="${t.id}"><span class="ng-art" style="background:${t.art}">${lk?`<b class="ng-lock">${ico.lock}</b>`:''}</span><span class="ng-n">${esc(t.n)}</span><span class="ng-s">${esc(carN)}</span></button>`}).join('');
-   return `<section class="ng ng-tiles ng-wide"><h3>Themes <small>one for every car, tap to put it on</small></h3><div class="ng-row ng-grid">${tl}</div></section>`}
+   return `<section class="ng ng-tiles ng-wide"><h3>Themes <small>one for every car, tap to put it on</small></h3>${sc(`<div class="ng-row ng-grid">${tl}</div>`)}</section>`}
  return '';
 }
+const sc=h=>`<div class="ng-sc"><button type="button" class="ng-arr l" aria-label="Scroll left" tabindex="-1">‹</button>${h}<button type="button" class="ng-arr r" aria-label="Scroll right" tabindex="-1">›</button></div>`;
+function arrows(){for(const w of dock.querySelectorAll('.ng-sc')){const r=w.querySelector('.ng-row');const m=r.scrollWidth-r.clientWidth;w.classList.toggle('can-l',r.scrollLeft>2);w.classList.toggle('can-r',m>2&&r.scrollLeft<m-2)}const b=dock.querySelector('.nd-body');const m=b.scrollWidth-b.clientWidth;dock.classList.toggle('can-l',b.scrollLeft>2);dock.classList.toggle('can-r',m>2&&b.scrollLeft<m-2)}
 function syncState(){
  const body=dock.querySelector('.nd-body');
  for(const b of body.querySelectorAll('.ng-tile[data-k],.ng-dot[data-k],.ng-tog[data-k],.ng-chip[data-k]')){const v=val(b.dataset.k);
@@ -550,5 +568,21 @@ html.nui-phone #views{top:auto!important;bottom:auto!important}
 html.nui-phone #views,html.nui-phone #recBtn,html.nui-phone #photoBtn,html.nui-phone #phoneBtn{display:none!important}
 html.nui-phone.nui-open #view{bottom:calc(min(56vh,474px) - 40px)!important}
 html.nui-phone:not(.nui-open)[data-nui-mode=car] #view{bottom:0!important}
+.nd-bw{position:relative;flex:1;min-height:0;display:flex}
+.nd-bw .nd-body{flex:1;min-width:0}
+.ng-sc{position:relative}
+.ng-arr,.nd-arr{display:none;position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:rgba(244,245,247,.94);color:#0b0c0f;font:700 24px/1 Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);padding:0 0 3px}
+.ng-sc .ng-arr{top:42px}
+.ng-arr.l,.nd-arr.l{left:-8px}.ng-arr.r,.nd-arr.r{right:-8px}
+.nd-arr.l{left:6px}.nd-arr.r{right:6px}
+html.nui-pc .ng-sc.can-l .ng-arr.l,html.nui-pc .ng-sc.can-r .ng-arr.r,html.nui-pc #nuiDock.can-l .nd-arr.l,html.nui-pc #nuiDock.can-r .nd-arr.r{display:grid;place-items:center}
+.ng-arr:hover,.nd-arr:hover{background:#fff}
+#nuiDock.dragging,#nuiDock.dragging *{cursor:grabbing!important;user-select:none}
+html.nui-pc .nd-body{scrollbar-width:auto;scrollbar-color:#5b6270 #1b1e25}
+html.nui-pc .nd-body::-webkit-scrollbar{height:12px}html.nui-pc .nd-body::-webkit-scrollbar-track{background:#1b1e25;border-radius:6px}html.nui-pc .nd-body::-webkit-scrollbar-thumb{background:#5b6270;border-radius:6px;border:2px solid #1b1e25}html.nui-pc .nd-body::-webkit-scrollbar-thumb:hover{background:#8a909b}
+html.nui-pc .ng-tiles .ng-row{scrollbar-width:thin;scrollbar-color:#5b6270 transparent;padding-bottom:10px}
+html.nui-pc .ng-tiles .ng-row::-webkit-scrollbar{display:block;height:8px}html.nui-pc .ng-tiles .ng-row::-webkit-scrollbar-thumb{background:#4a505d;border-radius:4px}html.nui-pc .ng-tiles .ng-row::-webkit-scrollbar-thumb:hover{background:#8a909b}
+html.nui-phone .ng-arr,html.nui-phone .nd-arr{display:none!important}
+html.nui-phone .nd-bw{display:flex;flex-direction:column}
 </style>`))}
 })();
