@@ -3,9 +3,10 @@
 'use strict';
 const D=document,H=D.documentElement,LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const qs=new URLSearchParams(location.search),force=qs.get('ui');
-if(force==='classic'||(!force&&LS.get('sublab-ui')==='classic')){addClassicSwitch();return;}
 const PHONE=force==='phone'||(force!=='pc'&&!!(window.SLIOS||window.Capacitor||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches&&Math.min(screen.width,screen.height)<=1100)));
 H.classList.add('nui',PHONE?'nui-phone':'nui-pc');
+/* the old first-run tour points at the old layout, so it never runs here */
+if(!LS.get('sublab-tour'))LS.set('sublab-tour','1');
 if(PHONE){const m=D.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';}
 
 /* ---------- helpers ---------- */
@@ -173,10 +174,6 @@ function mount(){
  hit.addEventListener('keydown',e=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(d){e.preventDefault();setK('tone.vol',Math.max(0,Math.min(1,(+val('tone.vol')||0)+d)).toFixed(2));drawKnob()}});
  $('nkPlay').onclick=()=>{const p=$('play');p&&p.click();setTimeout(drawKnob,60)};
  lockDlg.querySelector('#nlNo').onclick=()=>lockDlg.close();
- // classic switch in the classic panel
- const sec=el(`<section class="nui-classic"><h2>Look of the app</h2><p class="tip">You're on the new look. You can go back to the old one any time.</p><button type="button" class="btn">Use the old look</button></section>`);
- sec.querySelector('button').onclick=()=>{LS.set('sublab-ui','classic');location.reload()};
- const pan=$('panel');pan&&pan.prepend(sec);
  D.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#nuiDock'))return;soon()},true);
  D.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#nuiDock'))return;soon()},true);
  new MutationObserver(()=>{syncMode()}).observe(D.body,{attributes:true,attributeFilter:['data-tab','class']});
@@ -195,8 +192,9 @@ function showDock(v){open=v;H.classList.toggle('nui-open',v);if(v)render(true)}
 
 /* mode = which game screen is up */
 function syncMode(){
- const t=D.body.dataset.tab||'car',drv=D.body.classList.contains('driving')||t==='drive';
- H.dataset.nuiMode=drv?'drive':t;
+ const t=D.body.dataset.tab||'car',bc=D.body.classList,drv=bc.contains('driving')||t==='drive';
+ H.dataset.nuiMode=drv?'drive':bc.contains('place')?'place':bc.contains('room')?'room':t;
+ title();
  const bt=back.querySelector('span');if(bt)bt.textContent=t==='car'?'Build':'Back';
  for(const b of top.querySelectorAll('[data-go]'))b.setAttribute('aria-pressed',String($(b.dataset.go)?.getAttribute('aria-selected')==='true'));
 }
@@ -273,7 +271,7 @@ const fmt=r=>{const v=+r.value;if(r.dataset.r==='tone.amp')return v.toLocaleStri
 
 function onBody(e){
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.k&&b.dataset.v!=null){setK(b.dataset.k,b.dataset.v);render(false);return}
+ if(b.dataset.k&&b.dataset.v!=null){const k=b.dataset.k,v=b.dataset.v;setK(k,v);render(false);setTimeout(()=>{const now=val(k);if(now!=null&&String(now).toLowerCase()!==String(v).toLowerCase()){const fn=$('fitNote')?.textContent.trim();toast(fn||"That one won't work with the rest of this build.")}},250);return}
  if(b.dataset.k&&b.classList.contains('ng-tog')){setK(b.dataset.k,!val(b.dataset.k));render(false);return}
  if(b.dataset.shirt){SHIRT.toggle();render(true);return}
  if(b.dataset.shirtc){SHIRT.color=b.dataset.shirtc;LS.set('sublab-shirt-c',SHIRT.color);if(SHIRT.mesh)SHIRT.mesh.material.color.set(SHIRT.color);render(true);return}
@@ -314,6 +312,7 @@ function title(){
  const n=+val('box.n')||1,sz=val('sub.size')||'12',bt=K('box.type');
  const en=(H.lang||'en').startsWith('en');sub=(en?`${NUM[n]||n} ${sz}${n>1?'s':''}`:`${n}× ${sz}"`)+(bt?`, ${short(tr(bt.options[bt.selectedIndex]?.textContent||'')).toLowerCase()}`:'');
  if(t==='sub'){name=short(tr(K('sub.style')?.selectedOptions[0]?.textContent||'Your sub'));sub=`${sz}" sub`}
+ const md=H.dataset.nuiMode;if(md==='place'){name=tr('Places');sub=''}else if(md==='room'){name=tr('Bedroom');sub=''}
  $('nuiCar').textContent=name;$('nuiSub').textContent=sub;
 }
 function drawKnob(){
@@ -341,20 +340,27 @@ const SHIRT={on:LS.get('sublab-shirt')==='1',color:LS.get('sublab-shirt-c')||'#f
    const cb=new TH.Box3().setFromObject(U.car.body||root),cc=cb.getCenter(new TH.Vector3()),size=cb.getSize(new TH.Vector3());
    // which way is the back: the trunk lid side, else the long axis side away from the camera's default
    const ax=size.x>=size.z?'x':'z';let rear=-1;
-   if(U.car.lid){const lb=new TH.Box3().setFromObject(U.car.lid);if(!lb.isEmpty())rear=Math.sign(lb.getCenter(new TH.Vector3())[ax]-cc[ax])||-1}
+   {let vote=0;if(U.trunkSpot&&U.trunkSpot.getWorldPosition){const w=U.trunkSpot.getWorldPosition(new TH.Vector3());if(Math.abs(w[ax]-cc[ax])>size[ax]*.3)vote=Math.sign(w[ax]-cc[ax])*5}
+     if(!vote)root.traverse(m=>{if(!m.isMesh)return;const nm=((m.userData&&m.userData.mn)||m.name||'').toLowerCase();if(/tail|brake|reverse/.test(nm)&&!/head/.test(nm)){const c=new TH.Box3().setFromObject(m).getCenter(new TH.Vector3());vote+=Math.sign(c[ax]-cc[ax])}});
+     if(vote)rear=Math.sign(vote);else if(U.car.lid){const lb=new TH.Box3().setFromObject(U.car.lid);if(!lb.isEmpty())rear=Math.sign(lb.getCenter(new TH.Vector3())[ax]-cc[ax])||-1}}
+   // measure with the trunk or hatch shut, so a back window that lifts with the hatch is found too
+   const lid=U.car.lid,lq=lid?lid.quaternion.clone():null,movers=[];
+   if(lid)lid.traverse(o=>{if(!o.isMesh)movers.push([o,o.quaternion.clone()])});for(const d of U.car.doors||[])if(d&&d.g)movers.push([d.g,d.g.quaternion.clone()]);
+   for(const [o] of movers)o.rotation.set(0,0,0);root.updateMatrixWorld(true);
+   const unmove=()=>{for(const [o,q] of movers)o.quaternion.copy(q);root.updateMatrixWorld(true)};
    const R=new TH.Vector3();R[ax]=rear;
    // collect glass triangles that face backwards
    const tris=[];let best=null;
    root.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const mat=Array.isArray(m.material)?m.material[0]:m.material;if(!mat)return;
-     const nm=((m.userData&&m.userData.mn)||m.name||'').toLowerCase();if(!(/glass|window|windshield/.test(nm)||(mat.transparent&&mat.opacity<.75&&mat.opacity>.05)))return;if(/light|lamp|beam|signal|reflector|lens|mirror|fog|gauge/.test(nm))return;
+     const nm=((m.userData&&m.userData.mn)||m.name||'').toLowerCase();if(!(/glass|window|windshield/.test(nm)||(mat.transparent&&mat.opacity<.75&&mat.opacity>.05)))return;if(/light|lamp|beam|signal|reflector|lens|mirror|fog|gauge|marker|etki_glass|tail|brake|reverse|head/.test(nm))return;
      const p=m.geometry.attributes.position,ix=m.geometry.index,cnt=ix?ix.count:p.count,a=new TH.Vector3(),b=new TH.Vector3(),c=new TH.Vector3(),n=new TH.Vector3(),ab=new TH.Vector3(),ac=new TH.Vector3();
      for(let i=0;i<cnt;i+=3){const i0=ix?ix.getX(i):i,i1=ix?ix.getX(i+1):i+1,i2=ix?ix.getX(i+2):i+2;
        a.fromBufferAttribute(p,i0).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(p,i1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(p,i2).applyMatrix4(m.matrixWorld);
        ab.subVectors(b,a);ac.subVectors(c,a);n.crossVectors(ab,ac);const ar=n.length()/2;if(ar<1e-4)continue;n.normalize();
-       const cen=new TH.Vector3().add(a).add(b).add(c).divideScalar(3);if(cen.y<cc.y-size.y*.15)continue;
+       const cen=new TH.Vector3().add(a).add(b).add(c).divideScalar(3);if(cen.y<cb.min.y+size.y*.5)continue;
        const facing=Math.abs(n.dot(R)),side=n.dot(R)*Math.sign((cen[ax]-cc[ax])*rear);
-       if(facing>.3&&Math.abs(n.y)<.97)tris.push({cen,n:n.clone().multiplyScalar(Math.sign(n.dot(R))||1),ar,m,d:(cen[ax]-cc[ax])*rear})}});
-   if(!tris.length)return;
+       const fn=n.clone().multiplyScalar(Math.sign(n.dot(R))||1);if(fn.dot(R)>.5&&fn.y>-.2&&fn.y<.9&&(cen[ax]-cc[ax])*rear>size[ax]*.12)tris.push({cen,n:fn,ar,m,d:(cen[ax]-cc[ax])*rear})}});
+   if(!tris.length){unmove();return}
    const maxD=Math.max(...tris.map(t=>t.d)),win=tris.filter(t=>t.d>maxD-size[ax]*.12);
    let A=0;const cen=new TH.Vector3(),nrm=new TH.Vector3(),bb=new TH.Box3();for(const t of win){A+=t.ar;cen.addScaledVector(t.cen,t.ar);nrm.addScaledVector(t.n,t.ar);bb.expandByPoint(t.cen)}cen.divideScalar(A);nrm.normalize();
    const host=win.sort((x,y)=>y.ar-x.ar)[0].m;
@@ -374,9 +380,11 @@ const SHIRT={on:LS.get('sublab-shirt')==='1',color:LS.get('sublab-shirt-c')||'#f
    const basis=new TH.Matrix4().makeBasis(across.clone(),up.clone(),nrm.clone());
    const q=new TH.Quaternion().setFromRotationMatrix(basis);
    this.dbg={cen:cen.toArray(),nrm:nrm.toArray(),up:up.toArray(),wide,tall,sw,sh,n:win.length,rear,ax};this.world={pos:cen.clone().addScaledVector(nrm,-1.2).addScaledVector(up,-tall*.5+sh*.5),q,up:up.clone()};
-   host.add(mesh);this.mesh=mesh;this.host=host;this.place(0);
+   host.add(mesh);this.mesh=mesh;this.host=host;this.local=null;this.place(0);{const v=new TH.Vector3();host.getWorldScale(v);this.hs=v.x||1}
+   // keep the shirt's place on the glass in the glass's own space, then let the hatch move it
+   if(movers.length){host.updateMatrixWorld(true);const inv=host.matrixWorld.clone().invert();const hq=new TH.Quaternion();host.getWorldQuaternion(hq);this.local={pos:this.world.pos.clone().applyMatrix4(inv),q:hq.clone().invert().multiply(this.world.q),up:this.world.up.clone().transformDirection(inv)};unmove()}else this.local=null;
  },
- place(off){const m=this.mesh,h=this.host;if(!m||!h)return;h.updateMatrixWorld(true);
+ place(off){const m=this.mesh,h=this.host;if(!m||!h)return;if(this.local){const L=this.local;m.position.copy(L.pos).addScaledVector(L.up,off/(this.hs||1));m.quaternion.copy(L.q);return}h.updateMatrixWorld(true);
    const wp=this.world.pos.clone().addScaledVector(this.world.up,off);const inv=h.matrixWorld.clone().invert();
    m.position.copy(wp.applyMatrix4(inv));const hq=new (window.SLU.A.THREE.Quaternion)();h.getWorldQuaternion(hq);m.quaternion.copy(hq.invert().multiply(this.world.q));
    const s=new (window.SLU.A.THREE.Vector3)();h.getWorldScale(s);m.scale.set(1/s.x,1/s.y,1/s.z)},
@@ -401,12 +409,12 @@ function fitCam(){const c=window.SLU&&SLU.A&&SLU.A.cam;if(!c||!c.isPerspectiveCa
 
 /* ---------- start once the app is ready ---------- */
 function ready(){return $('carModel')&&$('play')&&$('dbNum')&&window.SLU&&SLU.A}
-(function wait(n){if(ready()){addStyle();mount();requestAnimationFrame(loop);return}if(n<600)setTimeout(()=>wait(n+1),100)})(0);
+addStyle();
+(function wait(n){if(ready()&&D.body){for(const t of D.querySelectorAll('.tut,.tut-hl'))t.remove();mount();H.classList.add('nui-ready');requestAnimationFrame(loop);return}setTimeout(()=>wait(n+1),n<100?50:150)})(0);
 
-function addClassicSwitch(){const go=()=>{const pan=$('panel');if(!pan){setTimeout(go,300);return}const sec=el(`<section class="nui-classic"><h2>New look</h2><p class="tip">Try the new Sub Lab look made for phones and PCs.</p><button type="button" class="btn pri">Use the new look</button></section>`);sec.querySelector('button').onclick=()=>{LS.set('sublab-ui','new');location.reload()};pan.prepend(sec)};go()}
 
 /* ---------- style ---------- */
-function addStyle(){D.head.append(el(`<style id="nuiCss">
+function addStyle(){(D.head||H).append(el(`<style id="nuiCss">
 html.nui{--n-bg:#0b0c0f;--n-pan:#15171c;--n-well:#1b1e25;--n-ink:#f4f5f7;--n-mute:#c3c8d1;--n-dim:#8a909b;--n-acc:#ff4a26;--n-r:18px}
 html.nui body{background:var(--n-bg)}
 html.nui header{display:none!important}
@@ -416,8 +424,12 @@ html.nui #view{position:fixed!important;left:0;right:0;top:0;bottom:0;height:aut
 html.nui #panel{position:fixed!important;right:0;top:0;bottom:0;width:min(440px,100vw)!important;max-height:none!important;z-index:70;transform:translateX(105%);transition:transform .28s ease;overflow:auto!important;background:var(--panel,#141417);box-shadow:-20px 0 60px rgba(0,0,0,.5);display:block!important}
 html.nui.nui-all #panel{transform:none}
 html.nui #dbm,html.nui #hud{display:none!important}
+html.nui-pc #banner{top:96px!important;left:36px!important;right:auto!important;max-width:520px}html.nui-phone #banner{top:calc(max(18px,env(safe-area-inset-top)) + 96px)!important;left:14px!important;right:14px!important;max-width:none}
 html.nui #views{top:auto!important}
-.nui-classic{border:1px solid var(--acc,#ff4a26)!important}
+.nui-classic{display:none!important}
+html.nui .tut,html.nui .tut-hl{display:none!important}
+html.nui:not(.nui-ready) #panel,html.nui:not(.nui-ready) #views,html.nui:not(.nui-ready) #recBtn,html.nui:not(.nui-ready) #photoBtn,html.nui:not(.nui-ready) #phoneBtn,html.nui:not(.nui-ready) #banner,html.nui:not(.nui-ready) #loadCard{visibility:hidden!important}
+html.nui #panel{visibility:hidden}html.nui.nui-all #panel{visibility:visible}
 #nuiTop,#nuiDock,#nuiKnob,#nuiHome,#nuiBack{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--n-ink);-webkit-tap-highlight-color:transparent}
 #nuiTop button,#nuiDock button,#nuiKnob button,#nuiHome button,#nuiBack{font:inherit;cursor:pointer}
 #nuiTop{position:fixed;z-index:30;left:0;right:0;top:0;padding:26px 36px 50px;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;background:linear-gradient(to bottom,rgba(11,12,15,.8),rgba(11,12,15,0));pointer-events:none}
@@ -432,11 +444,14 @@ html.nui #views{top:auto!important}
 .nt-btns .nt-drive{background:var(--n-ink);color:#0b0c0f;font-weight:700;padding:0 28px}
 .nt-btns .nt-drive:hover{background:#fff}
 html.nui-pc .nt-menu svg{display:none}
-html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]) #nuiDock,html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]) #nuiKnob{display:none}
+html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]) #nuiDock,html.nui[data-nui-mode=drive] #nuiKnob{display:none}
+html.nui-pc[data-nui-mode=room] #nuiKnob,html.nui-pc[data-nui-mode=place] #nuiKnob{transform:scale(.72);transform-origin:100% 100%;bottom:20px}
+html.nui-pc[data-nui-mode=room] #views,html.nui-pc[data-nui-mode=place] #views{right:240px!important}
 html.nui[data-nui-mode=drive] #nuiTop{display:none}
 #nuiBack{display:none;position:fixed;z-index:31;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));height:46px;padding:0 16px 0 10px;border:0;border-radius:16px;background:rgba(21,23,28,.9);color:var(--n-ink);font-size:15px;font-weight:600;align-items:center;gap:4px}
 html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]) #nuiBack{display:inline-flex}
-html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]):not([data-nui-mode=drive]) #nuiBack{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+html.nui-pc:not([data-nui-mode=car]):not([data-nui-mode=sub]):not([data-nui-mode=drive]) #nuiBack{top:88px;left:36px}html.nui-phone:not([data-nui-mode=car]):not([data-nui-mode=sub]):not([data-nui-mode=drive]) #nuiBack{top:calc(max(18px,env(safe-area-inset-top)) + 58px);left:18px}
+html.nui[data-nui-mode=drive] #nuiBack{display:none!important}
 /* knob */
 #nuiKnob{position:fixed;z-index:32;width:250px;height:250px}
 #nuiKnob svg{position:absolute;inset:0;width:100%;height:100%}
@@ -454,7 +469,7 @@ html.nui:not([data-nui-mode=car]):not([data-nui-mode=sub]):not([data-nui-mode=dr
 .nd-head{display:flex;align-items:center;gap:12px;padding:0 0 0 36px}
 .nd-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:4px 0}
 .nd-tabs::-webkit-scrollbar,.ng-row::-webkit-scrollbar{display:none}
-.nd-tabs button{flex:none;height:42px;padding:0 17px;border:0;border-radius:22px;background:var(--n-well);color:var(--n-ink);font-size:15px;font-weight:600}
+.nd-tabs button{flex:none;height:42px;padding:0 14px;border:0;border-radius:22px;background:var(--n-well);color:var(--n-ink);font-size:15px;font-weight:600}
 .nd-tabs button[aria-selected=true]{background:var(--n-ink);color:#0b0c0f}
 .nd-all{flex:none;height:44px;padding:0 16px;border:0;border-radius:22px;background:transparent;color:var(--n-mute);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .nd-all:hover{color:var(--n-ink)}
@@ -466,7 +481,7 @@ html.nui-all .nd-all{color:var(--n-acc)}
 .ng h3 small{font-weight:500;color:var(--n-dim)}
 .ng h3 output{color:var(--n-ink)}
 .ng-row{display:flex;gap:12px;align-items:flex-start;padding:4px;margin:-4px;scrollbar-width:none}
-.ng-tiles .ng-row{max-width:min(46vw,740px);overflow-x:auto;scrollbar-width:none}
+.ng-tiles .ng-row{max-width:min(38vw,700px);overflow-x:auto;scrollbar-width:none}
 .ng-grid{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(1,auto)}html.nui-pc .ng-wide .ng-row{max-width:calc(100vw - 420px)}
 .ng-tile{flex:none;width:112px;padding:0;border:0;background:none;color:var(--n-ink);text-align:left}
 .ng-art{position:relative;display:grid;place-items:center;height:84px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:box-shadow .15s}
@@ -512,7 +527,7 @@ html.nui-all .nd-all{color:var(--n-acc)}
 html.nui-pc #view{bottom:var(--n-dock,236px)!important}
 html.nui-pc[data-nui-mode=car] #view,html.nui-pc[data-nui-mode=sub] #view{bottom:262px!important}
 html.nui-pc:not([data-nui-mode=car]):not([data-nui-mode=sub]) #view{bottom:0!important}
-html.nui-pc #nuiDock{height:262px;padding-top:16px;box-sizing:border-box;padding-right:320px}
+html.nui-pc #nuiDock{height:262px;padding-top:16px;box-sizing:border-box;padding-right:370px}html.nui-pc .nd-bw{margin-left:52px}html.nui-pc .nd-body{padding-left:0}html.nui-pc .nd-head{padding-left:52px}
 html.nui-pc #nuiKnob{right:40px;bottom:26px}
 html.nui-pc #views{top:auto!important;bottom:14px!important;right:330px!important;left:130px!important;justify-content:flex-start!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 html.nui-pc #recBtn,html.nui-pc #photoBtn{top:auto!important;bottom:14px!important}
@@ -574,7 +589,7 @@ html.nui-phone:not(.nui-open)[data-nui-mode=car] #view{bottom:0!important}
 .ng-arr,.nd-arr{display:none;position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:rgba(244,245,247,.94);color:#0b0c0f;font:700 24px/1 Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);padding:0 0 3px}
 .ng-sc .ng-arr{top:42px}
 .ng-arr.l,.nd-arr.l{left:-8px}.ng-arr.r,.nd-arr.r{right:-8px}
-.nd-arr.l{left:6px}.nd-arr.r{right:6px}
+.nd-arr.l{left:-46px}.nd-arr.r{right:-46px}
 html.nui-pc .ng-sc.can-l .ng-arr.l,html.nui-pc .ng-sc.can-r .ng-arr.r,html.nui-pc #nuiDock.can-l .nd-arr.l,html.nui-pc #nuiDock.can-r .nd-arr.r{display:grid;place-items:center}
 .ng-arr:hover,.nd-arr:hover{background:#fff}
 #nuiDock.dragging,#nuiDock.dragging *{cursor:grabbing!important;user-select:none}
