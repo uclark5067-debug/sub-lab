@@ -70,7 +70,7 @@ const TABS=[
  {id:'box',n:'Box',g:[T('box.type',{h:'Box',art:'box'}),T('box.finish',{h:'Finish',art:'boxfin'}),C('box.fcol',PAL.box,{h:'Box color'}),T('box.shape',{h:'Shape'}),T('box.face',{h:'Subs face'}),G(['box.wall','box.trim','box.plexi','box.poles'],{h:'Extras'}),X(['box.logo'],{h:'Words on the box'})]},
  {id:'power',n:'Power',g:[T('amp.model',{h:'Amp'}),T('amp.count',{h:'How many amps'}),R('tone.amp',{h:'Watts per sub'}),T('amp.look',{h:'Amp look'}),T('elec.batt',{h:'Extra batteries'}),T('elec.alts',{h:'Alternators'}),G(['elec.big3','elec.hidle','elec.hood'],{h:'Engine bay'})]},
  {id:'lights',n:'Lights',g:[G(['car.lights','car.under','box.leds','car.amb'],{h:'Lights'}),C('car.underc',PAL.neon,{h:'Underglow'}),C('box.ledc',PAL.neon,{h:'Box LEDs'}),C('car.hlc',['#f4f1e6','#cfe6ff','#ffe27a','#38b6ff','#ff2fb0','#9b5cff'],{h:'Headlights'}),T('sub.led',{h:'Sub LED ring'})]},
- {id:'sound',n:'Sound',g:[{t:'hz'},T('tone.mode',{h:'Play'}),T('tone.wave',{h:'Wave'}),{t:'song'},G(['tone.slow'],{h:'Cone'}),R('snd.boost',{h:'Bass boost'})]},
+ {id:'sound',n:'Sound',g:[{t:'songs'},{t:'hz'},T('tone.mode',{h:'Play'}),T('tone.wave',{h:'Wave'}),{t:'song'},G(['tone.slow'],{h:'Cone'}),R('snd.boost',{h:'Bass boost'})]},
  {id:'place',n:'Place',g:[T('car.scene',{h:'Where',art:'scene'}),T('car.time',{h:'Time',art:'time'}),G(['car.rain'],{h:'Weather'})]},
  {id:'themes',n:'Themes',g:[{t:'themes'}]}
 ];
@@ -152,6 +152,7 @@ function mount(){
  // mouse wheel scrolls sideways: the row under the pointer first, then the whole bar
  dock.addEventListener('wheel',e=>{if(PHONE||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;
    const tabs=e.target.closest('.nd-tabs');if(tabs){tabs.scrollLeft+=d;e.preventDefault();return}
+   const lst=e.target.closest('.ng-list');if(lst&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&lst.scrollHeight>lst.clientHeight)return;
    const row=e.target.closest('.ng-row');for(const el of [row,bodyEl]){if(!el)continue;const m=el.scrollWidth-el.clientWidth;if(m<=1)continue;if((d>0&&el.scrollLeft<m-1)||(d<0&&el.scrollLeft>0)){el.scrollLeft+=d*1.2;e.preventDefault();arrows();return}}},{passive:false});
  // click and drag to scroll
  let dr=null,moved=false;
@@ -247,6 +248,8 @@ function group(g,i){
  if(g.t==='song'){const f=$('file'),d=$('folder');if(!f)return '';
    return `<section class="ng ng-song"><h3>Your music</h3><div class="ng-col"><button type="button" class="ng-tog plain" data-click="file">Load a song</button>${d?'<button type="button" class="ng-tog plain" data-click="folder">Open a music folder</button>':''}<button type="button" class="ng-tog plain" data-act="phone">Phone (Spotify, YouTube)</button></div></section>`}
  if(g.t==='shirtc'){if(!SHIRT.on)return '';const pal=['#f1efe9','#16171b','#c8141c','#1f4fd8','#e0a21a','#19ff4e','#ff2fb0'];return `<section class="ng ng-dots"><h3>T-shirt color</h3><div class="ng-row">${pal.map(c=>`<button type="button" class="ng-dot" data-shirtc="${c}" aria-label="${c}" aria-pressed="${String(SHIRT.color===c)}" style="background:${c}"></button>`).join('')}</div></section>`}
+ if(g.t==='songs'){if(!SONGS){loadSongs();return ''}if(!SONGS.length)return '';
+   return `<section class="ng ng-songs"><h3>Songs</h3><div class="ng-list">${SONGS.map((x,i)=>`<button type="button" class="ng-song" data-song="${i}"><i></i><b>${esc(x.t)}</b><span>${esc(x.d||'')}</span></button>`).join('')}</div></section>`}
  if(g.t==='themes'){const cur=val('car.model');
    const tl=THEMES.map(t=>{const lk=t.lock&&!opened();const carN=t.car?short(tr((K('car.model')&&[...K('car.model').options].find(o=>o.value===t.car)||{}).textContent||'')):tr('Any car');
      return `<button type="button" class="ng-tile ng-theme${lk?' locked':''}" data-theme="${t.id}"><span class="ng-art" style="background:${t.art}">${lk?`<b class="ng-lock">${ico.lock}</b>`:''}</span><span class="ng-n">${esc(t.n)}</span><span class="ng-s">${esc(carN)}</span></button>`}).join('');
@@ -255,6 +258,7 @@ function group(g,i){
 }
 const sc=h=>`<div class="ng-sc"><button type="button" class="ng-arr l" aria-label="Scroll left" tabindex="-1">‹</button>${h}<button type="button" class="ng-arr r" aria-label="Scroll right" tabindex="-1">›</button></div>`;
 function arrows(){for(const w of dock.querySelectorAll('.ng-sc')){const r=w.querySelector('.ng-row');const m=r.scrollWidth-r.clientWidth;w.classList.toggle('can-l',r.scrollLeft>2);w.classList.toggle('can-r',m>2&&r.scrollLeft<m-2)}const b=dock.querySelector('.nd-body');const m=b.scrollWidth-b.clientWidth;dock.classList.toggle('can-l',b.scrollLeft>2);dock.classList.toggle('can-r',m>2&&b.scrollLeft<m-2)}
+let SONGS=null,songsP=null;function loadSongs(){if(songsP||!window.SLU||!SLU.songs)return;songsP=SLU.songs().then(l=>{SONGS=l||[];render(true)}).catch(()=>{SONGS=[]})}
 function syncState(){
  const body=dock.querySelector('.nd-body');
  for(const b of body.querySelectorAll('.ng-tile[data-k],.ng-dot[data-k],.ng-tog[data-k],.ng-chip[data-k]')){const v=val(b.dataset.k);
@@ -263,6 +267,7 @@ function syncState(){
  for(const r of body.querySelectorAll('[data-r]')){const v=val(r.dataset.r);if(D.activeElement!==r&&v!=null)r.value=v;const o=body.querySelector(`[data-out="${r.dataset.r}"]`);const src=D.querySelector(`output[data-for="${r.dataset.r}"]`);if(o)o.textContent=src&&src.textContent?src.textContent:fmt(r)}
  for(const t of body.querySelectorAll('[data-t]'))if(D.activeElement!==t)t.value=val(t.dataset.t)||'';
  for(const p of body.querySelectorAll('[data-pick]'))if(D.activeElement!==p){const v=val(p.dataset.pick);if(v)p.value=v;const lab=p.parentElement,inPal=[...body.querySelectorAll(`.ng-dot[data-k="${p.dataset.pick}"]`)].some(d=>d.getAttribute('aria-pressed')==='true');lab.setAttribute('aria-pressed',String(!inPal));lab.style.setProperty('--pc',v||'#888')}
+ {const pl=window.SLU&&SLU.A&&SLU.A.playing,now=window.SLU?SLU.nowSong:-1;for(const b of body.querySelectorAll('.ng-song'))b.setAttribute('aria-pressed',String(!!pl&&+b.dataset.song===now))}
  const hz=body.querySelector('[data-hzin]');if(hz&&D.activeElement!==hz)hz.value=$('hz')?.value||'';
  for(const c of body.querySelectorAll('[data-hzv]'))c.setAttribute('aria-pressed',String(+c.dataset.hzv===+($('hz')?.value)));
  for(const t of body.querySelectorAll('[data-theme]'))t.setAttribute('aria-pressed',String(LS.get('sublab-nui-theme')===t.dataset.theme));
@@ -327,7 +332,7 @@ function tick(){
  const d=$('dbNum')?.textContent||'0.0';if(d!==lastDb){lastDb=d;const v=parseFloat(d)||0,col=v>=150?'#ff4a26':v>=130?'#ffc21a':v>=100?'#19ff4e':'#f4f5f7';
    for(const id of['nkDb','nhDb']){const e=$(id);if(e){e.textContent=d;e.style.color=col}}
    const l=$('nhLine');if(l)l.textContent=v<1?'Tap play, then turn the knob':v<120?'Getting there':v<140?'Now it hits':v<155?'Shaking the block':'Windows are in danger'}
- drawKnob();
+ drawKnob();if(tab==='sound'&&(open||!PHONE))syncState();
 }
 
 /* ---------- floating t-shirt on the back window ---------- */
@@ -508,6 +513,13 @@ html.nui-all .nd-all{color:var(--n-acc)}
 .ng-tog[aria-pressed=true] i::after{transform:translateX(14px)}
 .ng-tog.plain{padding:0 18px}
 .ng-range{width:240px}
+.ng-songs{width:380px}.ng-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#5b6270 transparent}
+.ng-song{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px 12px 8px 8px;border:0;border-radius:14px;background:var(--n-well);color:var(--n-ink)}
+.ng-song i{grid-row:1/3;width:30px;height:30px;border-radius:50%;background:var(--n-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M11 8v14l11-7z' fill='%2314080a'/%3E%3C/svg%3E") center/100% no-repeat}
+.ng-song[aria-pressed=true] i{background:#f4f5f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='9' y='8' width='4' height='14' fill='%230b0c0f'/%3E%3Crect x='17' y='8' width='4' height='14' fill='%230b0c0f'/%3E%3C/svg%3E") center/100% no-repeat}
+.ng-song b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ng-song span{font-size:12px;color:var(--n-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ng-song[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--n-acc)}
+html.nui-phone .ng-songs{width:auto}html.nui-phone .ng-list{max-height:none;overflow:visible;padding:0 20px}
 .ng-range input,.ng-hz input[type=range]{width:100%;accent-color:var(--n-acc)}
 .ng-texts input,.ng-hzl input{height:42px;border:0;border-radius:12px;background:var(--n-well);color:var(--n-ink);font:600 16px Inter,sans-serif;padding:0 14px;width:220px;text-transform:uppercase}
 .ng-hzl{display:flex;align-items:center;gap:8px}
