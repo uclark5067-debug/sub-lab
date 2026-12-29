@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubTube</title>
+<meta name="description" content="SubTube plays rebassed songs from YouTube, and only rebassed songs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e23b3b'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23121215'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23e23b3b'/%3E%3C/svg%3E">
+<style>:root{--bg:#121215;--panel:#1b1b20;--field:#26262d;--hover:#33333b;--line:#2c2c34;--t1:#ececf0;--t2:#a0a0aa;--t3:#74747e;--accent:#e23b3b;--accent2:#ff5a4f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent2)}
+svg{fill:currentColor}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(18,18,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--t1);text-decoration:none;flex:none}
+.logo{width:34px;height:34px}
+.name{font-size:22px;font-weight:800;letter-spacing:.2px}
+#search{flex:1;max-width:560px;display:flex;margin:0 auto}
+#search input{flex:1;height:40px;padding:0 16px;border:1px solid var(--line);border-right:0;border-radius:20px 0 0 20px;background:var(--field);font-size:16px;outline:none}
+#search input:focus{border-color:var(--accent)}
+#search button{width:56px;height:40px;border:1px solid var(--line);border-radius:0 20px 20px 0;background:var(--hover);cursor:pointer;display:grid;place-items:center}
+#search button svg{width:20px;height:20px}
+nav{display:flex;align-items:center;gap:6px;flex:none}
+.tab{height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--t2);cursor:pointer;font-weight:600}
+.tab:hover{background:var(--field);color:var(--t1)}
+a.tab{display:inline-flex;align-items:center;text-decoration:none}
+.tab.on{background:var(--t1);color:#111}
+.icon{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--t2);cursor:pointer;display:grid;place-items:center}
+.icon:hover{background:var(--field);color:var(--t1)}
+.icon svg{width:22px;height:22px}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+#stage{background:#0b0b0d;border-bottom:1px solid var(--line)}
+.stage-in{max-width:1400px;margin:0 auto;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.video iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+#player-msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--t2);background:#000}
+.now{display:flex;flex-direction:column;max-height:calc((100vw - 420px) * 9 / 16);min-height:260px}
+.np-hz{color:var(--accent2);font-weight:700;font-size:13px;min-height:18px}
+.now h2{margin:4px 0 2px;font-size:24px;line-height:1.15}
+.now p{margin:0;color:var(--t2)}
+.np-by{font-size:13px;color:var(--t3)!important;margin-top:4px!important}
+.np-actions{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--field);color:var(--t1);text-decoration:none;cursor:pointer;font-weight:600;font-size:14px}
+.pill:hover{background:var(--hover)}
+.pill.on{background:var(--accent);color:#fff}
+.up-next-h{margin:0 0 6px;font-size:13px;color:var(--t3);text-transform:none;font-weight:600}
+#up-next{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#up-next li{display:flex;gap:10px;align-items:center;padding:6px;border-radius:8px;cursor:pointer}
+#up-next li:hover{background:var(--panel)}
+#up-next img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none;background:var(--field)}
+#up-next b{display:block;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#up-next span{font-size:12px;color:var(--t3)}
+
+main{max-width:1400px;margin:0 auto;padding:16px 20px 120px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--field);color:var(--t1);cursor:pointer;font-weight:600;font-size:14px}
+.chip:hover{background:var(--hover)}
+.chip.on{background:var(--t1);color:#111}
+.note{margin:12px 0 14px;color:var(--t3);font-size:13px;min-height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px}
+.card{cursor:pointer;border-radius:12px;outline-offset:4px}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--panel)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.card:hover .thumb img{transform:scale(1.04)}
+.badge{position:absolute;bottom:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.8);font-size:12px;font-weight:700}
+.badge.hz{left:6px;color:#fff;background:var(--accent)}
+.badge.len{right:6px}
+.card.playing .thumb{box-shadow:0 0 0 3px var(--accent)}
+.card h3{margin:10px 0 2px;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card p{margin:0;font-size:13px;color:var(--t2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.card .meta{color:var(--t3)}
+.heart{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;border-radius:17px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.heart svg{width:18px;height:18px}
+.card:hover .heart,.heart.on,.heart:focus-visible{opacity:1}
+.heart.on{color:var(--accent2)}
+.skel .thumb{animation:pulse 1.2s infinite alternate}
+.skel h3,.skel p{height:12px;border-radius:6px;background:var(--panel);margin-top:10px}
+.skel p{width:60%}
+@keyframes pulse{to{opacity:.5}}
+.more-row{display:flex;justify-content:center;margin-top:26px}
+.empty{grid-column:1/-1;padding:60px 20px;text-align:center;color:var(--t2)}
+
+.setup{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center;max-width:1000px;margin:30px auto}
+.setup-art svg{width:100%;max-width:360px;display:block;margin:auto}
+.cone{transform-origin:100px 100px;animation:thump .55s ease-in-out infinite alternate}
+@keyframes thump{to{transform:scale(1.06)}}
+.setup h1{font-size:40px;line-height:1.05;margin:0 0 14px}
+.setup p{color:var(--t2);max-width:60ch}
+.steps{padding-left:20px;color:var(--t2)}
+.steps li{margin:6px 0}
+.steps b{color:var(--t1)}
+.key-form{display:flex;gap:8px;margin-top:10px}
+.key-form input{flex:1;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:16px;outline:none}
+.key-form input:focus{border-color:var(--accent)}
+.primary{height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.primary:hover{background:var(--accent2)}
+.key-msg{min-height:20px;font-size:14px}
+.key-msg.bad{color:#ff7b72}.key-msg.good{color:#5ad278}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--t1);padding:0;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:20px 22px}
+.dlg h2{margin:0 0 14px;font-size:20px}
+.dlg label{display:block;font-weight:600;font-size:14px}
+.check{display:flex!important;align-items:center;gap:10px;margin:12px 0;font-weight:400!important}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.small{font-size:13px;color:var(--t3)}
+.link{border:0;background:none;color:var(--accent2);cursor:pointer;padding:0;text-decoration:underline;font-size:13px}
+.dlg-end{display:flex;justify-content:flex-end;margin-top:10px}
+
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 20px;background:rgba(27,27,32,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+#bar[hidden]{display:none}
+#bar img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:pointer}
+.bar-t{flex:1;overflow:hidden;cursor:pointer}
+.bar-t b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar-t span{font-size:13px;color:var(--t2)}
+.ctrl{display:flex;gap:4px}
+.ctrl button{width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--t1);cursor:pointer;display:grid;place-items:center}
+.ctrl button:hover{background:var(--hover)}
+.ctrl button svg{width:24px;height:24px}
+.ctrl #b-play{background:var(--t1);color:#111}
+.ctrl button.on{color:var(--accent2)}
+
+@media(max-width:900px){
+  .stage-in{grid-template-columns:1fr}
+  .now{max-height:none;min-height:0}
+  #up-next{max-height:260px}
+  .setup{grid-template-columns:1fr}
+  .setup-art svg{max-width:200px}
+}
+@media(max-width:640px){
+  header{flex-wrap:wrap;gap:10px;padding:10px 12px}
+  #search{order:3;flex-basis:100%;max-width:none}
+  nav{margin-left:auto}
+  #to-rebasser{display:none}
+  main{padding:12px 12px 120px}
+  .stage-in{padding:0 0 12px}
+  .video{border-radius:0}
+  .now{padding:0 12px}
+  .setup h1{font-size:30px}
+  #bar{padding:8px 12px;gap:10px}
+  #b-shuffle,#b-prev{display:none!important}
+  .heart{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#" id="home" aria-label="SubTube home">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e23b3b"/><circle cx="32" cy="32" r="22" fill="#121215"/><circle cx="32" cy="32" r="15" fill="none" stroke="#e23b3b" stroke-width="2" opacity=".5"/><circle cx="32" cy="32" r="8" fill="#e23b3b"/></svg>
+    <span class="name">SubTube</span>
+  </a>
+  <form id="search" role="search">
+    <input id="q" type="search" placeholder="Search rebassed songs" autocomplete="off" aria-label="Search rebassed songs">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg></button>
+  </form>
+  <nav>
+    <button id="tab-songs" class="tab on">Songs</button>
+    <button id="tab-saved" class="tab">Saved <span id="saved-count"></span></button>
+    <a id="to-rebasser" class="tab" href="../rebasser/">Rebasser</a>
+    <button id="open-settings" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6.1-1.1-.1-1.1 2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.9-1.1L15.8 3h-3.9l-.4 2.6a8 8 0 0 0-1.9 1.1l-2.4-1-2 3.4 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.9 1.1l.4 2.6h3.9l.4-2.6a8 8 0 0 0 1.9-1.1l2.4 1 2-3.4z"/></svg></button>
+  </nav>
+</header>
+
+<section id="stage" hidden>
+  <div class="stage-in">
+    <div class="video"><div id="player"></div><div id="player-msg" hidden></div></div>
+    <div class="now">
+      <div class="np-hz" id="np-hz"></div>
+      <h2 id="np-song"></h2>
+      <p id="np-artist"></p>
+      <p class="np-by" id="np-by"></p>
+      <div class="np-actions">
+        <button id="np-save" class="pill">Save</button>
+        <a id="np-yt" class="pill" target="_blank" rel="noopener">Open on YouTube</a>
+      </div>
+      <h3 class="up-next-h">Up next</h3>
+      <ol id="up-next"></ol>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div id="chips" class="chips"></div>
+  <p id="note" class="note"></p>
+  <div id="grid" class="grid"></div>
+  <div class="more-row"><button id="more" class="pill" hidden>Load more</button></div>
+
+  <section id="setup" class="setup" hidden>
+    <div class="setup-art" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#1e1e23"/><circle cx="100" cy="100" r="80" fill="#121215"/><circle class="cone" cx="100" cy="100" r="62" fill="#2a2a31"/><circle cx="100" cy="100" r="40" fill="#18181c" stroke="#e23b3b" stroke-width="3"/><circle cx="100" cy="100" r="16" fill="#e23b3b"/></svg>
+    </div>
+    <div class="setup-text">
+      <h1>Rebassed songs, and nothing else.</h1>
+      <p>SubTube searches YouTube and throws out everything that isn't a rebassed song: tutorials, car demos, reactions, Shorts and long mixes.</p>
+      <p>To connect to YouTube, SubTube needs a free YouTube key from Google. It takes about five minutes:</p>
+      <ol class="steps">
+        <li>Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud console</a> and make a new project (any name).</li>
+        <li>Turn on the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> for it.</li>
+        <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, click <b>Create credentials</b>, then <b>API key</b>.</li>
+        <li>Paste the key below. It stays in this browser only.</li>
+      </ol>
+      <form id="key-form-setup" class="key-form">
+        <input id="key-setup" type="text" placeholder="Paste your YouTube key" autocomplete="off" spellcheck="false" aria-label="YouTube key">
+        <button type="submit" class="primary">Connect</button>
+      </form>
+      <p id="key-msg-setup" class="key-msg"></p>
+    </div>
+  </section>
+</main>
+
+<div id="bar" hidden>
+  <img id="bar-img" alt="">
+  <div class="bar-t" id="bar-t"><b id="bar-song"></b><span id="bar-artist"></span></div>
+  <div class="ctrl">
+    <button id="b-shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3 3.5-1.4-1.6L13.4 6H17zM3 6h4.4l9 11H17v-3l4 4-4 4v-3h-1.6l-9-11H3zm0 12h3.6l2.3-2.7 1.4 1.6L7.4 20H3z"/></svg></button>
+    <button id="b-prev" aria-label="Previous song" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 6v12z"/></svg></button>
+    <button id="b-play" aria-label="Play or pause" title="Play / pause (space)"><svg viewBox="0 0 24 24"><path id="b-play-icon" d="M8 5v14l11-7z"/></svg></button>
+    <button id="b-next" aria-label="Next song" title="Next (N)"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+  </div>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <h2>Settings</h2>
+    <label for="key">YouTube key</label>
+    <div class="key-form">
+      <input id="key" type="text" placeholder="Paste your YouTube key" autocomplete="off" spellcheck="false">
+      <button type="button" id="key-save" class="primary">Save</button>
+    </div>
+    <p id="key-msg" class="key-msg"></p>
+    <p class="small">The key stays in this browser. <button type="button" id="key-remove" class="link">Remove it</button></p>
+    <label class="check"><input type="checkbox" id="autoplay" checked> Play the next song when one ends</label>
+    <label class="check"><input type="checkbox" id="shuffle"> Shuffle</label>
+    <p class="small">Each search uses part of YouTube's free daily limit for the key, so SubTube keeps results for 6 hours. <button type="button" id="clear-cache" class="link">Clear saved results</button></p>
+    <div class="dlg-end"><button class="pill" value="close">Done</button></div>
+  </form>
+</dialog>
+
+<script>/* SubTube filter: decides if a YouTube video is a rebassed song, and cleans its title for display. */
+(function (root) {
+  'use strict';
+
+  // "rebass", "rebassed", "re-bassed", "re bassed", "rebassing"
+  var REBASS = /\bre[\s\-_.]?bass(?:ed|ing|es)?\b/i;
+
+  // Anything that means the video is about rebassing, not a rebassed song.
+  var BLOCK = [
+    /\bhow\s*(?:to|i|we)\b/i, /\btutorial/i, /\blessons?\b/i, /\bguide\b/i, /\bstep\s*by\s*step\b/i,
+    /\bbeg+in+ers?\b/i, /\bexplained\b/i, /\bwhat\s+is\b/i, /\btips\b/i,
+    /\bfl\s*studio\b/i, /\bableton\b/i, /\baudacity\b/i, /\blogic\s*pro\b/i, /\bpresets?\b/i,
+    /\bsample\s*pack/i, /\bplugins?\b/i, /\bvst\b/i,
+    /\breact(?:s|ion|ions|ing)?\b/i, /\breview\b/i, /\bunbox/i, /\binstall/i, /\bwiring\b/i, /\bwalk\s*a?round\b/i,
+    /\bdemo\b/i, /\bspl\b/i, /\bburps?\b/i, /\bmeter\b/i, /\bdb\s*drag\b/i, /\bcompetition\b/i, /\bbass\s*meet\b/i,
+    /\bplaying\b/i, /\bin\s+my\s+(?:car|truck|trunk|ride)\b/i,
+    /\b\d{1,2}\s*x?\s*(?:8|10|12|15|18|21|24)(?:'?s|")(?=\W|$)/i,  // "4 18s", "2x15s"
+    /\bpodcast\b/i, /\binterview\b/i, /\blive\s*stream/i, /\blivestream/i, /\bvlog\b/i,
+    /#shorts?\b/i, /\bfull\s*album\b/i, /\b\d+\s*hours?\b/i
+  ];
+
+  // YouTube categories that are never songs: Autos, Sports, Gaming, News, Howto, Education, Science & Tech.
+  var BAD_CATEGORIES = { '2': 1, '17': 1, '20': 1, '25': 1, '26': 1, '27': 1, '28': 1 };
+
+  var MIN_SECONDS = 61;       // Shorts and clips
+  var MAX_SECONDS = 15 * 60;  // mixes and streams
+
+  function decode(s) {
+    return String(s || '')
+      .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); })
+      .replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  }
+
+  // ISO 8601 duration (PT3M42S) to seconds.
+  function seconds(iso) {
+    var m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || '');
+    if (!m) return 0;
+    return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+  }
+
+  // video: a YouTube API "videos" resource (snippet, contentDetails). Returns { ok, why }.
+  function check(video) {
+    var sn = video.snippet || {};
+    var title = decode(sn.title);
+    if (!REBASS.test(title)) return { ok: false, why: 'not rebassed' };
+    for (var i = 0; i < BLOCK.length; i++) if (BLOCK[i].test(title)) return { ok: false, why: 'not a song' };
+    if (sn.liveBroadcastContent && sn.liveBroadcastContent !== 'none') return { ok: false, why: 'live' };
+    if (BAD_CATEGORIES[sn.categoryId]) return { ok: false, why: 'not music' };
+    var tags = (sn.tags || []).join(' ') + ' ' + (sn.description || '');
+    if (/#shorts?\b/i.test(tags)) return { ok: false, why: 'short' };
+    var cd = video.contentDetails || {};
+    var len = seconds(cd.duration);
+    if (len && len < MIN_SECONDS) return { ok: false, why: 'too short' };
+    if (len > MAX_SECONDS) return { ok: false, why: 'too long' };
+    if (video.status && video.status.embeddable === false) return { ok: false, why: 'not playable' };
+    return { ok: true, why: '' };
+  }
+
+  // Splits "(25-45Hz) Khalid - Young Dumb and Broke (Remix) (Rebassed by XCLSV)" into parts.
+  function parseTitle(raw) {
+    var t = decode(raw);
+    var hz = '', by = '';
+    var m = /(\d{1,3})\s*(?:hz)?\s*[-–—~\/]\s*(\d{1,3})\s*hz\b/i.exec(t);
+    if (m) { hz = m[1] + '–' + m[2] + ' Hz'; t = t.replace(m[0], ' '); }
+    else if ((m = /(\d{1,3})\s*hz\b/i.exec(t))) { hz = m[1] + ' Hz'; t = t.replace(m[0], ' '); }
+    m = /[(\[]\s*re[\s\-]?bass(?:ed)?\s+by\s+([^)\]]+)[)\]]/i.exec(t);
+    if (m) { by = m[1].trim(); t = t.replace(m[0], ' '); }
+    else if ((m = /\bre[\s\-]?bass(?:ed)?\s+by\s+([^()\[\]|]+)/i.exec(t))) { by = m[1].trim(); t = t.replace(m[0], ' '); }
+    t = t
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
+      .replace(/&?\s*bass\s*boost(?:ed)?/ig, ' ')
+      .replace(/\bre[\s\-]?bass(?:ed)?\b/ig, ' ')
+      .replace(/\bslowed\s*(?:\+|&|and)?\s*$/i, 'Slowed')
+      .replace(/[(\[]\s*[^()\[\]a-z0-9]*\s*[)\]]/ig, ' ')   // emptied brackets
+      .replace(/\s*\|\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/^[\s\-–|:,]+|[\s\-–|:,]+$/g, '');
+    var artist = '', song = t;
+    var d = /\s+[-–—]\s+/.exec(t);
+    if (d) { artist = t.slice(0, d.index).trim(); song = t.slice(d.index + d[0].length).trim(); }
+    return { song: song || decode(raw), artist: artist, hz: hz, by: by };
+  }
+
+  var api = { check: check, parseTitle: parseTitle, seconds: seconds, decode: decode, REBASS: REBASS };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SubFilter = api;
+})(this);
+</script>
+<script>/* SubTube: plays rebassed songs from YouTube, and only rebassed songs. */
+{
+  // A key can be built in here so visitors don't need their own. Leave empty to have each visitor paste one.
+  const BUILT_IN_KEY = '';
+
+  const API = 'https://www.googleapis.com/youtube/v3/';
+  const CACHE_HOURS = 6;
+  const PER_PAGE = 50;
+  const F = window.SubFilter;
+  const $ = (id) => document.getElementById(id);
+
+  const CHIPS = [
+    { label: 'All', q: '' },
+    { label: 'New', q: '', order: 'date' },
+    { label: 'Rap', q: 'rap' },
+    { label: 'Phonk', q: 'phonk' },
+    { label: 'R&B', q: 'r&b' },
+    { label: 'Pop', q: 'pop' },
+    { label: 'Throwbacks', q: '2000s' },
+    { label: 'Country', q: 'country' },
+    { label: 'EDM', q: 'edm' },
+    { label: 'Slowed', q: 'slowed' },
+    { label: 'Lowest Hz', q: '20hz' },
+  ];
+
+  // ---- storage (safe if blocked) ----
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('subtube:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('subtube:' + k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem('subtube:' + k); } catch {} },
+    keys() { try { return Object.keys(localStorage).filter((k) => k.startsWith('subtube:cache:')); } catch { return []; } },
+  };
+
+  const DEMO = window.SUBTUBE_DEMO || null;
+  const S = {
+    key: DEMO ? 'demo' : store.get('key', '') || BUILT_IN_KEY,
+    view: 'songs',
+    chip: 0,
+    query: '',
+    items: [],
+    hidden: 0,
+    next: null,
+    loading: false,
+    queue: [],
+    index: -1,
+    saved: store.get('saved', []),
+    autoplay: store.get('autoplay', true),
+    shuffle: store.get('shuffle', false),
+    played: [],
+  };
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const isSaved = (id) => S.saved.some((x) => x.id === id);
+
+  function fmtLen(s) {
+    if (!s) return '';
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+  }
+  function fmtViews(n) {
+    n = +n || 0;
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B views';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M views';
+    if (n >= 1e3) return Math.round(n / 1e3) + 'K views';
+    return n + ' views';
+  }
+
+  // ---- YouTube API ----
+  class KeyError extends Error {}
+  async function call(path, params) {
+    if (DEMO) return DEMO.call(path, params);
+    const u = new URL(API + path);
+    for (const [k, v] of Object.entries({ ...params, key: S.key })) if (v != null && v !== '') u.searchParams.set(k, v);
+    let res;
+    try { res = await fetch(u); } catch { throw new Error("SubTube couldn't reach YouTube. Check your connection and try again."); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const reason = data?.error?.errors?.[0]?.reason || '';
+      const msg = data?.error?.message || '';
+      if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded')
+        throw new Error("This YouTube key has used up today's free searches. They come back at midnight Pacific time. Songs you already loaded still play.");
+      if (/referer|referrer/i.test(msg + reason)) throw new KeyError('This key is locked to a different website. In Google Cloud, add this site to the key, or use another key.');
+      if (reason === 'keyInvalid' || /api key/i.test(msg) || res.status === 400) throw new KeyError("That key didn't work. Check that it's copied in full and that the YouTube Data API v3 is turned on for it.");
+      if (/has not been used|disabled/i.test(msg)) throw new KeyError('Turn on the YouTube Data API v3 for this key in Google Cloud, then try again.');
+      throw new Error('YouTube said: ' + (msg || res.status));
+    }
+    return data;
+  }
+
+  function toItem(v) {
+    const p = F.parseTitle(v.snippet.title);
+    const th = v.snippet.thumbnails || {};
+    return {
+      id: v.id,
+      song: p.song, artist: p.artist, hz: p.hz, by: p.by,
+      channel: F.decode(v.snippet.channelTitle),
+      thumb: (th.medium || th.high || th.default || {}).url || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+      len: F.seconds(v.contentDetails?.duration),
+      views: v.statistics?.viewCount || 0,
+    };
+  }
+
+  // One page of search results, filtered down to rebassed songs. Cached to save the key's daily limit.
+  async function fetchPage(term, order, pageToken) {
+    const q = ('rebassed ' + term).trim();
+    const ck = 'cache:' + [q, order || '', pageToken || ''].join('|');
+    const hit = store.get(ck, null);
+    if (hit && Date.now() - hit.t < CACHE_HOURS * 3600e3) return hit;
+    const s = await call('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: PER_PAGE, q, order, pageToken });
+    const ids = (s.items || []).map((i) => i.id?.videoId).filter(Boolean);
+    let kept = [], hidden = 0;
+    if (ids.length) {
+      const d = await call('videos', { part: 'snippet,contentDetails,statistics,status', id: ids.join(','), maxResults: PER_PAGE });
+      for (const v of d.items || []) (F.check(v).ok ? kept.push(toItem(v)) : hidden++);
+      hidden += ids.length - (d.items || []).length;
+    }
+    const out = { t: Date.now(), items: kept, hidden, next: s.nextPageToken || null };
+    store.set(ck, out);
+    return out;
+  }
+
+  async function load(more) {
+    if (!S.key) return showSetup();
+    if (S.loading) return;
+    S.loading = true;
+    const chip = CHIPS[S.chip] || CHIPS[0];
+    const term = S.query || chip.q;
+    const order = S.query ? '' : chip.order;
+    if (!more) { S.items = []; S.hidden = 0; S.next = null; renderSkeleton(); }
+    $('more').hidden = true;
+    try {
+      let token = more ? S.next : null, pages = 0, added = 0;
+      // Keep going (2 pages at most) when a page has few rebassed songs in it.
+      do {
+        const r = await fetchPage(term, order, token);
+        const seen = new Set(S.items.map((x) => x.id));
+        const fresh = r.items.filter((x) => !seen.has(x.id));
+        S.items.push(...fresh); added += fresh.length;
+        S.hidden += r.hidden;
+        S.next = token = r.next;
+        pages++;
+      } while (token && added < 12 && pages < 2);
+      setNote();
+      renderGrid();
+    } catch (e) {
+      if (e instanceof KeyError) { showSetup(e.message); }
+      else { setNote(e.message); if (!S.items.length) renderEmpty(e.message); else renderGrid(); }
+    } finally {
+      S.loading = false;
+    }
+  }
+
+  function setNote(msg) {
+    if (msg) { $('note').textContent = msg; return; }
+    const c = CHIPS[S.chip];
+    const label = S.query ? ` for “${S.query}”` : c.label === 'All' ? '' : c.label === 'New' ? ', newest first' : ` in ${c.label}`;
+    $('note').textContent = S.items.length
+      ? `${S.items.length} rebassed songs${label}.` + (S.hidden ? ` Hid ${S.hidden} videos that weren't rebassed songs.` : '')
+      : '';
+  }
+
+  // ---- rendering ----
+  const heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.8 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.8 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+
+  function cardHtml(x, i) {
+    const playing = S.queue[S.index]?.id === x.id;
+    return `<article class="card${playing ? ' playing' : ''}" tabindex="0" data-i="${i}" data-id="${esc(x.id)}" aria-label="${esc((x.artist ? x.artist + ' - ' : '') + x.song)}">
+      <div class="thumb">
+        <img loading="lazy" src="${esc(x.thumb)}" alt="">
+        ${x.hz ? `<span class="badge hz">${esc(x.hz)}</span>` : ''}
+        ${x.len ? `<span class="badge len">${fmtLen(x.len)}</span>` : ''}
+        <button class="heart${isSaved(x.id) ? ' on' : ''}" data-save="${i}" aria-label="Save">${heartSvg}</button>
+      </div>
+      <h3>${esc(x.song)}</h3>
+      <p>${esc(x.artist || x.channel)}</p>
+      <p class="meta">${x.by ? 'Rebassed by ' + esc(x.by) : esc(x.channel)}${x.views ? ' · ' + fmtViews(x.views) : ''}</p>
+    </article>`;
+  }
+
+  const list = () => (S.view === 'saved' ? S.saved : S.items);
+
+  function renderGrid() {
+    $('setup').hidden = true;
+    $('chips').hidden = S.view === 'saved';
+    const items = list();
+    if (!items.length) {
+      renderEmpty(S.view === 'saved' ? 'Tap the heart on any song to save it here.' : 'No rebassed songs found for that. Try another artist or song.');
+    } else {
+      $('grid').innerHTML = items.map(cardHtml).join('');
+    }
+    $('more').hidden = !(S.view === 'songs' && S.next && items.length);
+  }
+  function renderEmpty(msg) { $('grid').innerHTML = `<div class="empty">${esc(msg)}</div>`; $('more').hidden = true; }
+  function renderSkeleton() {
+    $('setup').hidden = true;
+    $('grid').innerHTML = Array.from({ length: 12 }, () => '<div class="card skel"><div class="thumb"></div><h3></h3><p></p></div>').join('');
+  }
+  function renderChips() {
+    $('chips').innerHTML = CHIPS.map((c, i) => `<button class="chip${!S.query && i === S.chip ? ' on' : ''}" data-chip="${i}">${esc(c.label)}</button>`).join('');
+  }
+  function renderSavedCount() { $('saved-count').textContent = S.saved.length ? S.saved.length : ''; }
+
+  function showSetup(msg) {
+    $('grid').innerHTML = ''; $('note').textContent = ''; $('more').hidden = true; $('chips').hidden = true;
+    $('setup').hidden = false;
+    const m = $('key-msg-setup');
+    m.textContent = msg || ''; m.className = 'key-msg' + (msg ? ' bad' : '');
+  }
+
+  // ---- player ----
+  let player = null, ytReady = null, wantPlay = null, badRun = 0;
+
+  function loadYT() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = resolve;
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = () => reject(new Error("YouTube's player didn't load."));
+      document.head.appendChild(s);
+    });
+    return ytReady;
+  }
+
+  async function play(queue, index) {
+    S.queue = queue.slice();
+    S.index = index;
+    const x = S.queue[index];
+    if (!x) return;
+    S.played.push(x.id);
+    showNow(x);
+    $('player-msg').hidden = true;
+    if (DEMO) { msgInPlayer('This is a preview, so nothing plays here. On your site, songs play right in this spot.'); return; }
+    try { await loadYT(); } catch (e) { msgInPlayer(e.message + ' Use “Open on YouTube” instead.'); return; }
+    if (player && player.loadVideoById) { player.loadVideoById(x.id); return; }
+    if (wantPlay) { wantPlay = x.id; return; }
+    wantPlay = x.id;
+    const vars = { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 };
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player('player', {
+      videoId: x.id,
+      playerVars: vars,
+      events: {
+        onReady: (e) => { if (wantPlay && wantPlay !== x.id) e.target.loadVideoById(wantPlay); wantPlay = null; },
+        onStateChange: (e) => {
+          setPlayIcon(e.data === 1);
+          if (e.data === 1) badRun = 0;
+          if (e.data === 0 && S.autoplay) next();
+        },
+        onError: () => {
+          // Stop skipping after 3 failures in a row (for example when the page is opened as a file).
+          if (++badRun >= 3) { msgInPlayer("YouTube won't play songs on this page. Use “Open on YouTube”, or open SubTube from its website."); return; }
+          msgInPlayer("This one can't play here. Skipping to the next song…");
+          setTimeout(() => { if (!$('player-msg').hidden) next(); }, 2500);
+        },
+      },
+    });
+  }
+
+  function msgInPlayer(t) { const m = $('player-msg'); m.textContent = t; m.hidden = false; }
+
+  function showNow(x) {
+    $('stage').hidden = false;
+    $('bar').hidden = false;
+    $('np-hz').textContent = x.hz ? x.hz : '';
+    $('np-song').textContent = x.song;
+    $('np-artist').textContent = x.artist || x.channel;
+    $('np-by').textContent = x.by ? 'Rebassed by ' + x.by : x.channel;
+    $('np-yt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(x.id);
+    $('np-save').textContent = isSaved(x.id) ? 'Saved' : 'Save';
+    $('np-save').classList.toggle('on', isSaved(x.id));
+    $('bar-img').src = x.thumb;
+    $('bar-song').textContent = x.song;
+    $('bar-artist').textContent = x.artist || x.channel;
+    document.title = x.song + ' · SubTube';
+    renderUpNext();
+    document.querySelectorAll('.card.playing').forEach((c) => c.classList.remove('playing'));
+    document.querySelectorAll('.card[data-id]').forEach((c) => { if (c.dataset.id === x.id) c.classList.add('playing'); });
+  }
+
+  function upcoming() {
+    const out = [];
+    for (let k = 1; k <= 8 && S.index + k < S.queue.length; k++) out.push(S.index + k);
+    return out;
+  }
+  function renderUpNext() {
+    const ups = S.shuffle ? [] : upcoming();
+    $('up-next').innerHTML = ups.length
+      ? ups.map((i) => { const x = S.queue[i]; return `<li data-q="${i}"><img src="${esc(x.thumb)}" alt=""><div><b>${esc(x.song)}</b><span>${esc(x.artist || x.channel)}</span></div></li>`; }).join('')
+      : `<li class="small">${S.shuffle ? 'Shuffle is on.' : 'That was the last one.'}</li>`;
+  }
+
+  function next() {
+    if (!S.queue.length) return;
+    let i;
+    if (S.shuffle && S.queue.length > 1) {
+      const fresh = S.queue.map((_, k) => k).filter((k) => k !== S.index && !S.played.includes(S.queue[k].id));
+      const pool = fresh.length ? fresh : S.queue.map((_, k) => k).filter((k) => k !== S.index);
+      i = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      i = S.index + 1;
+      if (i >= S.queue.length) {
+        // Reached the end of the results: load more and keep going.
+        if (S.view === 'songs' && S.next && S.queue === S.items) { load(true).then(() => { if (S.index + 1 < S.items.length) play(S.items, S.index + 1); }); }
+        return;
+      }
+    }
+    play(S.queue, i);
+  }
+  function prev() { if (S.index > 0) play(S.queue, S.index - 1); }
+  function togglePlay() {
+    if (!player || !player.getPlayerState) return;
+    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  }
+  function setPlayIcon(playing) { $('b-play-icon').setAttribute('d', playing ? 'M7 5h4v14H7zm6 0h4v14h-4z' : 'M8 5v14l11-7z'); }
+
+  // ---- saving ----
+  function toggleSave(x) {
+    if (isSaved(x.id)) S.saved = S.saved.filter((y) => y.id !== x.id);
+    else S.saved.unshift(x);
+    store.set('saved', S.saved);
+    renderSavedCount();
+    if (S.view === 'saved') renderGrid();
+    else document.querySelectorAll(`.card .heart`).forEach((h) => { const y = list()[+h.dataset.save]; if (y) h.classList.toggle('on', isSaved(y.id)); });
+    if (S.queue[S.index]?.id === x.id) showNow(x);
+  }
+
+  // ---- key ----
+  async function useKey(k, msgEl) {
+    k = (k || '').trim();
+    msgEl.className = 'key-msg';
+    if (!k) { msgEl.textContent = 'Paste a key first.'; msgEl.classList.add('bad'); return false; }
+    const old = S.key;
+    S.key = k;
+    msgEl.textContent = 'Checking the key…';
+    try {
+      await call('videos', { part: 'id', id: 'ov2jdj5gm64' }); // costs 1 unit
+      store.set('key', k);
+      msgEl.textContent = 'Connected to YouTube.'; msgEl.classList.add('good');
+      return true;
+    } catch (e) {
+      S.key = old;
+      msgEl.textContent = e.message; msgEl.classList.add('bad');
+      return false;
+    }
+  }
+
+  // ---- views ----
+  function setView(v) {
+    S.view = v;
+    $('tab-songs').classList.toggle('on', v === 'songs');
+    $('tab-saved').classList.toggle('on', v === 'saved');
+    if (v === 'saved') { $('note').textContent = S.saved.length ? `${S.saved.length} saved songs` : ''; renderGrid(); }
+    else if (!S.key) showSetup();
+    else if (S.items.length) { setNote(); renderGrid(); }
+    else load(false);
+  }
+
+  function songsTab() {
+    S.view = 'songs';
+    $('tab-songs').classList.add('on'); $('tab-saved').classList.remove('on');
+  }
+
+  // ---- events ----
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chip]'); if (!b) return;
+    S.chip = +b.dataset.chip; S.query = ''; $('q').value = '';
+    renderChips(); songsTab(); load(false);
+  });
+  $('search').addEventListener('submit', (e) => {
+    e.preventDefault();
+    S.query = $('q').value.trim().replace(/\bre[\s-]?bass(ed)?\b/ig, '').trim();
+    renderChips(); songsTab(); load(false);
+  });
+  $('home').addEventListener('click', (e) => { e.preventDefault(); S.query = ''; S.chip = 0; $('q').value = ''; renderChips(); songsTab(); load(false); });
+  $('grid').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-save]');
+    if (h) { e.stopPropagation(); const x = list()[+h.dataset.save]; if (x) toggleSave(x); return; }
+    const c = e.target.closest('.card[data-i]'); if (!c) return;
+    S.played = [];
+    play(list(), +c.dataset.i);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('grid').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.card')) e.target.click(); });
+  $('more').addEventListener('click', () => load(true));
+  $('up-next').addEventListener('click', (e) => { const li = e.target.closest('[data-q]'); if (li) play(S.queue, +li.dataset.q); });
+  $('np-save').addEventListener('click', () => { const x = S.queue[S.index]; if (x) toggleSave(x); });
+  $('b-next').addEventListener('click', next);
+  $('b-prev').addEventListener('click', prev);
+  $('b-play').addEventListener('click', togglePlay);
+  $('b-shuffle').addEventListener('click', () => { S.shuffle = !S.shuffle; store.set('shuffle', S.shuffle); $('shuffle').checked = S.shuffle; $('b-shuffle').classList.toggle('on', S.shuffle); renderUpNext(); });
+  $('bar-t').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('bar-img').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('tab-songs').addEventListener('click', () => setView('songs'));
+  $('tab-saved').addEventListener('click', () => setView('saved'));
+
+  $('key-form-setup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await useKey($('key-setup').value, $('key-msg-setup'))) { $('key-setup').value = ''; setView('songs'); load(false); }
+  });
+  $('open-settings').addEventListener('click', () => {
+    $('key').value = ''; $('key').placeholder = S.key ? 'A key is saved. Paste a new one to change it.' : 'Paste your YouTube key';
+    $('key-msg').textContent = '';
+    $('autoplay').checked = S.autoplay; $('shuffle').checked = S.shuffle;
+    $('settings').showModal();
+  });
+  $('key-save').addEventListener('click', async () => { if (await useKey($('key').value, $('key-msg'))) { $('key').value = ''; S.items = []; if (S.view === 'songs') load(false); } });
+  $('key-remove').addEventListener('click', () => {
+    store.del('key'); S.key = BUILT_IN_KEY;
+    $('key-msg').textContent = 'Key removed from this browser.'; $('key-msg').className = 'key-msg';
+    if (!S.key && S.view === 'songs') showSetup();
+  });
+  $('autoplay').addEventListener('change', (e) => { S.autoplay = e.target.checked; store.set('autoplay', S.autoplay); });
+  $('shuffle').addEventListener('change', (e) => { S.shuffle = e.target.checked; store.set('shuffle', S.shuffle); $('b-shuffle').classList.toggle('on', S.shuffle); renderUpNext(); });
+  $('clear-cache').addEventListener('click', () => { store.keys().forEach((k) => localStorage.removeItem(k)); $('key-msg').textContent = 'Saved results cleared.'; $('key-msg').className = 'key-msg'; });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey || $('settings').open) return;
+    if (e.key === ' ' && player && !e.target.matches('button, a, .card')) { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'n' || e.key === 'N') next();
+    else if (e.key === 'p' || e.key === 'P') prev();
+  });
+
+  // ---- start ----
+  $('b-shuffle').classList.toggle('on', S.shuffle);
+  renderChips();
+  renderSavedCount();
+  if (S.key) load(false); else showSetup();
+
+  window.__subtube = { S, next, prev, play, load };
+}
+</script>
+</body>
+</html>
