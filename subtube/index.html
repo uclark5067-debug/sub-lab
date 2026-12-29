@@ -237,11 +237,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <p class="small">The key stays in this browser. <button type="button" id="key-remove" class="link">Remove it</button></p>
     <label class="check"><input type="checkbox" id="autoplay" checked> Play the next song when one ends</label>
     <label class="check"><input type="checkbox" id="shuffle"> Shuffle</label>
-    <p class="small">Each search uses part of YouTube's free daily limit for the key, so SubTube keeps results for 6 hours. <button type="button" id="clear-cache" class="link">Clear saved results</button></p>
+    <p class="small">Each search uses part of YouTube's free daily limit for the key, so SubTube keeps results for a day. <button type="button" id="clear-cache" class="link">Clear saved results</button></p>
     <div class="dlg-end"><button class="pill" value="close">Done</button></div>
   </form>
 </dialog>
 
+<script src="key.js"></script>
 <script>/* SubTube filter: decides if a YouTube video is a rebassed song, and cleans its title for display. */
 (function (root) {
   'use strict';
@@ -334,11 +335,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </script>
 <script>/* SubTube: plays rebassed songs from YouTube, and only rebassed songs. */
 {
-  // A key can be built in here so visitors don't need their own. Leave empty to have each visitor paste one.
-  const BUILT_IN_KEY = '';
+  // The built-in key comes from key.js beside this page. Empty means each visitor pastes their own.
+  const BUILT_IN_KEY = String(window.SUBTUBE_KEY || '').trim();
 
   const API = 'https://www.googleapis.com/youtube/v3/';
-  const CACHE_HOURS = 6;
+  const CACHE_HOURS = 24;
   const PER_PAGE = 50;
   const F = window.SubFilter;
   const $ = (id) => document.getElementById(id);
@@ -368,6 +369,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   const DEMO = window.SUBTUBE_DEMO || null;
   const S = {
     key: DEMO ? 'demo' : store.get('key', '') || BUILT_IN_KEY,
+    builtIn: !store.get('key', '') && !!BUILT_IN_KEY,
     view: 'songs',
     chip: 0,
     query: '',
@@ -477,7 +479,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       setNote();
       renderGrid();
     } catch (e) {
-      if (e instanceof KeyError) { showSetup(e.message); }
+      if (e instanceof KeyError) { showSetup(S.builtIn ? "SubTube's built-in YouTube key isn't working right now. You can paste your own key to keep going." : e.message); }
       else { setNote(e.message); if (!S.items.length) renderEmpty(e.message); else renderGrid(); }
     } finally {
       S.loading = false;
