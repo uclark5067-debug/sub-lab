@@ -1,0 +1,12 @@
+{
+	"appId": "com.clark.sublab",
+	"appName": "Sub Lab",
+	"webDir": "www",
+	"ios": {
+		"contentInset": "never",
+		"backgroundColor": "#0b0c0f",
+		"scrollEnabled": false,
+		"allowsLinkPreview": false
+	},
+	"packageClassList": []
+}
