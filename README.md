@@ -6,11 +6,11 @@ https://github.com/user-attachments/assets/87ec9f90-a365-4121-b9f8-eef64979d995
 
 It's a free app for **Windows, Mac, Linux, Android, iPhone and iPad**. There's also **[Sub Lab Lite](https://uclark5067-debug.github.io/sub-lab/web/)**, a smaller version you can try in your browser. A Roblox version of the game is coming soon.
 
-**Latest version: [4.0.0](../../releases/latest)**
+**Latest version: [4.6.0](../../releases/latest)**
 
-> **On Android?** 4.0.0 installs as a new app, next to your old one, so you don't lose anything. To bring a build over, open the old app, go to **Menu**, then **Share code**, and copy it. Open the new app, go to the same place and paste it in. When you've moved everything, delete the old app.
+> **On Android?** 4.6.0 installs right over 4.0.0 and keeps your builds. Still on 3.6 or older? It goes next to your old app. Open the old one, go to **Menu**, then **Share code**, copy it, and paste it in the new one.
 
-> **On 2.6 or older?** Your app can't tell you about updates, so download 4.0.0 below.
+> **On 2.6 or older?** Your app can't tell you about updates, so download 4.6.0 below.
 
 ## Play together
 
@@ -20,7 +20,7 @@ It's a free app for **Windows, Mac, Linux, Android, iPhone and iPad**. There's a
 
 The **Sub Lab public server** is always at the top (its code is `3QE-EYY`). Servers with a lock are private, so you need the code from the person who made it. You can make your own too, and pick if it's open to everybody or locked.
 
-It fits 8 cars at a time. Come find people to drive with in the **[Discord](https://discord.gg/6W7HmVggQk)**. Everybody needs 4.0.0.
+It fits 8 cars at a time. Come find people to drive with in the **[Discord](https://discord.gg/6W7HmVggQk)**. Everybody needs 4.6.0 for the new maps and competitions.
 
 > Anybody can join an open server. Devices connect straight to each other, so people in a room could find out your internet address.
 
@@ -28,20 +28,16 @@ It fits 8 cars at a time. Come find people to drive with in the **[Discord](http
 
 | | |
 |---|---|
-| ![The Sub House, with subs in the front porch walls](screenshots/sub-house.jpg) | ![A room in the Sub House with subs on every wall and the ceiling](screenshots/sub-house-inside.jpg) |
-| ![The submarine underwater](screenshots/submarine.jpg) | ![Sub walls inside the submarine](screenshots/submarine-inside.jpg) |
+| ![New screen on a computer: car on the left, big buttons on the right](screenshots/new-screen.jpg) | ![New screen on a phone: one big bass knob](screenshots/phone.jpg) |
+| ![Six of the themes on different cars](screenshots/themes.jpg) | ![Downtown at night](screenshots/downtown.jpg) |
+| ![The show arena](screenshots/arena.jpg) | ![The Sub House, with subs in the front porch walls](screenshots/sub-house.jpg) |
+| ![A room in the Sub House with subs on every wall and the ceiling](screenshots/sub-house-inside.jpg) | ![The submarine underwater](screenshots/submarine.jpg) |
+| ![Sub walls inside the submarine](screenshots/submarine-inside.jpg) | ![The boat on the lake with a wall of subs](screenshots/boat.jpg) |
 | ![School bus on monster tires](screenshots/school-bus.jpg) | ![Semi truck](screenshots/semi.jpg) |
 | ![Motorcycle with subs in the side boxes](screenshots/motorcycle.jpg) | ![ATV with six subs on the back](screenshots/atv.jpg) |
-| ![The boat on the lake with a wall of subs](screenshots/boat.jpg) | ![Somebody flying after the school bus hits them](screenshots/ragdoll.jpg) |
-| ![Building a 4th order box, looking inside it](screenshots/custom-box.jpg) | ![Donk on 30 inch wire wheels](screenshots/donk.jpg) |
+| ![Somebody flying after the school bus hits them](screenshots/ragdoll.jpg) | ![Donk on 30 inch wire wheels](screenshots/donk.jpg) |
 | ![Two friends by Sub Lab Audio with their trunks open, amps, batteries and subs showing](screenshots/friends.jpg) | ![Step van with flames and 18 subs](screenshots/step-van.jpg) |
 | ![Cadillac Coupe de Ville lowrider with a 4th order box](screenshots/cadillac.jpg) | ![Box Chevy with a 6th order box in the trunk](screenshots/box-chevy.jpg) |
-| ![A friend sends a picture in the chat](screenshots/chat.jpg) | ![Driving to Sub Lab Audio with the phone's directions](screenshots/drive.jpg) |
-| ![Rumble Plaza at night](screenshots/night-meet.jpg) | ![Subs in the bedroom](screenshots/bedroom.jpg) |
-| ![Boom Beach at sunset with the phone out](screenshots/beach.jpg) | ![Chevy Tahoe with the liftgate open](screenshots/tahoe.jpg) |
-| ![Headlights on at the bass meet](screenshots/headlights.jpg) | ![Six subs facing up under a plexi window](screenshots/plexi-box.jpg) |
-| ![Surround folding as the cone moves in](screenshots/surround-flex.jpg) | ![Box, amp and battery in the cargo area](screenshots/cargo-build.jpg) |
-| ![Subs fried by leaving the hatch open in the rain](screenshots/rain-damage.jpg) |  |
 
 ## Download
 
@@ -49,12 +45,12 @@ Click your file to download it, or see everything on the [Releases page](../../r
 
 | System | File | How to open |
 |---|---|---|
-| Windows | [SubLab-4.0.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Windows.zip) | Right click it, pick **Extract All**, then run Sub Lab.exe inside the new folder. If it says ffmpeg.dll wasn't found, it's still in the zip. If Windows warns you, click More info, then Run anyway |
-| Mac (Apple chip, M1 or newer) | [SubLab-4.0.0-Mac-AppleSilicon.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Mac-AppleSilicon.zip) | Unzip, drag Sub Lab to Applications |
-| Mac (Intel) | [SubLab-4.0.0-Mac-Intel.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-Mac-Intel.zip) | Unzip, drag Sub Lab to Applications |
-| Linux | [SubLab-4.0.0.AppImage](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0.AppImage) | Make it executable and run it |
-| Debian / Ubuntu / Mint | [SubLab-4.0.0-deb.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0-deb.zip) | Unzip and install the .deb |
-| Android | [SubLab-4.0.0.apk](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.0.0/SubLab-4.0.0.apk) | Open it on your phone to install (it goes next to your old one) |
+| Windows | [SubLab-4.6.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Windows.zip) | Right click it, pick **Extract All**, then run Sub Lab.exe inside the new folder. If it says ffmpeg.dll wasn't found, it's still in the zip. If Windows warns you, click More info, then Run anyway |
+| Mac (Apple chip, M1 or newer) | [SubLab-4.6.0-Mac-AppleSilicon.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Mac-AppleSilicon.zip) | Unzip, drag Sub Lab to Applications |
+| Mac (Intel) | [SubLab-4.6.0-Mac-Intel.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Mac-Intel.zip) | Unzip, drag Sub Lab to Applications |
+| Linux | [SubLab-4.6.0.AppImage](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0.AppImage) | Make it executable and run it |
+| Debian / Ubuntu / Mint | [SubLab-4.6.0-deb.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-deb.zip) | Unzip and install the .deb |
+| Android | [SubLab-4.6.0.apk](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0.apk) | Open it on your phone to install (it goes right over 4.0.0) |
 | iPhone and iPad | [Sub Lab for iPhone](https://uclark5067-debug.github.io/sub-lab/ios/) | Open it in Safari, tap Share, then Add to Home Screen, and open it from the new icon |
 
 **Mac note:** the app isn't signed by Apple. The first time, right-click Sub Lab and choose **Open**. If macOS says the app is damaged, run this in Terminal:
@@ -64,6 +60,28 @@ xattr -cr "/Applications/Sub Lab.app"
 ```
 
 **Web:** try [Sub Lab Lite](https://uclark5067-debug.github.io/sub-lab/web/) without downloading anything.
+
+## What's new in 4.6.0
+
+- **New screen on computers:** your car on the left, big buttons on the right, and one long bass bar on the bottom
+- **New screen on phones:** one big bass knob, and you can hold your phone normal now
+- **Themes:** one for every car, and any of them goes on any car. One tap puts it on, one tap takes it off
+- **'69 muscle car and '64 lowrider.** That makes 17
+- **21 inch subs** and **neon** that glows
+- **Seven new maps:** show arena, snowy mountain, downtown at night, beach, desert, the moon and a junkyard
+- **Bass competitions:** everybody parks side by side and plays one at a time with the dB meter up
+- **Hop contests** and **sub battles**
+- **Jack your friend's ride,** or lock your doors so they can't
+- **Pop your friends' windows** with bass
+- **Link up,** so everybody's car plays the same song
+- **Your own garage** you can walk around in, with your friends
+- **Snow** you can shake off with bass
+- **Record your own horn**
+- **Drone camera, group pictures, dances, and your logo on the walls**
+- **Rattles** you can turn up
+- **Your songs stay saved** when you add them, on computers too
+- **Portuguese,** and more Spanish
+- **Fixed:** traffic, stuff you could drive through, and a lot more
 
 ## What's new in 4.0.0
 
@@ -138,18 +156,18 @@ xattr -cr "/Applications/Sub Lab.app"
 ## Features
 
 ### 1. Build your sub
-- Sizes from 8" to 18", with dual 1 Ω, dual 2 Ω, dual 4 Ω, single 2 Ω and single 4 Ω voice coils
+- Sizes from 8" to 21", with dual 1 Ω, dual 2 Ω, dual 4 Ω, single 2 Ω and single 4 Ω voice coils
 - Sub models: Sundown (new model, 2000 W and 2500 W), Sundown Z v.7, Kicker CompVR, DC Audio and Skar
 - Set the rated power, cone travel, cone, surround, basket, dust cap, top plates and motor
 - Surround flex types: folds, wobble, cone or all
 - Custom colors and text on the dust cap, with 8 fonts
 - Cutaway view that shows the inside of your sub: magnet, voice coil and basket
 - Its own studio scene with Hero, Hair, Face, Side and Back views
-- LED rings on the subs
+- LED rings and neon on the subs
 - Put your own logo on your subs, so it can be your own brand
 
 ### 2. Car and box builder
-- 15 cars: school bus, semi truck, Chevy Tahoe, Box Chevy Caprice, Box Chevy 2 door, step van, Cadillac Coupe de Ville, donk (70s Caprice), single cab truck, street hatchback, Hirochi Tenor sedan, ETK I-Series wagon, Ibishu Kashira van, Chevy G20 van and VW Transporter T5 van
+- 17 cars: '69 muscle car, '64 lowrider, school bus, semi truck, Chevy Tahoe, Box Chevy Caprice, Box Chevy 2 door, step van, Cadillac Coupe de Ville, donk (70s Caprice), single cab truck, street hatchback, Hirochi Tenor sedan, ETK I-Series wagon, Ibishu Kashira van, Chevy G20 van and VW Transporter T5 van
 - 12 kinds of boxes: sealed, ported (slot or round aero port), bandpass, 4th order, 6th order, transmission line, quarter wave, passive radiator, aperiodic, coupled cavity, isobaric and infinite baffle
 - Build your own box: put every sub and port where you want, on any side
 - Design your own 4th order, 6th order, transmission line or quarter wave: drag the inside walls and watch the curve change
@@ -191,7 +209,8 @@ xattr -cr "/Applications/Sub Lab.app"
 
 ### 7. Looks
 - Paint in gloss, metallic, candy, matte, satin, chrome, pearl, metal flake or color shift, plus two-tone
-- 13 designs like flames, stripes, camo, tiger, galaxy and paint splatter, in your own colors
+- 17 themes, one made for every car, and any of them goes on any car
+- 27 designs like flames, stripes, camo, tiger, galaxy, lava, waves and paint splatter, in your own colors
 - Wheels from 10 to 36 inches: 5-spoke, mesh, deep dish, wire, turbine, spinners and more, with poke and camber
 - Monster tires with big lugs, and Chipeos on the roof
 - Suspension you can see: coilovers, air bags, hydraulics, lift kit or long travel. Slam it or lift it
@@ -216,6 +235,7 @@ xattr -cr "/Applications/Sub Lab.app"
 - Burp your system and get an SPL score
 - SPL scoreboard that ranks every burp with its dB, Hz and build
 - Bass meet against rivals, with results from 1st to 5th place
+- Bass competitions, hop contests and sub battles in the show arena, against your friends or the computer
 
 ### 10. Photo mode and saving
 - Photo mode hides the panels, with zoom, a soft blurred background and Save picture
@@ -238,6 +258,8 @@ xattr -cr "/Applications/Sub Lab.app"
 - Everybody sees your real car and your real setup: box, subs, amps, batteries and wires
 - Open your trunk and people close by hear your music. The closer they are, the louder it is
 - Chat with words and pictures while you drive
+- Bass competitions, hop contests and sub battles, with trophies
+- Jack each other's cars, pop windows, link up on one song, and hang out in your garage
 - The host is the only one who can change the rain, and can mute somebody for the whole room
 - Only give a private code to people you know. Your devices connect straight to each other, so people in the room could find out your internet address
 
@@ -245,14 +267,15 @@ xattr -cr "/Applications/Sub Lab.app"
 - Subs, towers, amps, a desk, bed, neon sign and more, and you can put them anywhere
 - Pictures, shelves and small stuff rattle, slide and fall when it gets loud
 
-### 14. Places
+### 14. Maps and places
+- **Show arena, snowy mountain, downtown at night, sunset beach, desert, the moon and a junkyard,** by yourself or with friends
 - **The Sub House:** a house full of subs. Get too loud and the cops show up at the door
 - **Submarine:** get too loud and the windows blow out
 - **Boat** on a lake, and it jumps
 - **Motorcycle, dirt bike and ATV** you can put subs on and ride
 
 ### 15. Settings
-- English or Spanish
+- English, Spanish or Portuguese
 - A search bar in the menus, so you can find any setting
 - It matches itself to your computer, and there's a performance mode in Look
 - Your Discord shows when you're playing (on a computer)
