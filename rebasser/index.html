@@ -48,8 +48,7 @@ button.primary.stop { background: #8a2a2a; }
 input.name { display: block; width: 100%; margin: 4px 0 12px; padding: 5px 6px; font: 700 15px inherit; font-family: inherit; color: var(--t1); background: #111; border: 1px solid #44444c; }
 .line { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .line select { margin-left: auto; min-width: 120px; }
-#presetBox { flex: 1 1 auto; max-width: 236px; }
-.line .lbl { white-space: nowrap; }
+#presetBox { flex: 0 0 236px; }
 .slider { margin: 8px 0 2px; }
 .sl-top { display: flex; justify-content: space-between; color: var(--t2); font-size: 14px; }
 .sl-top b { color: var(--t1); }
@@ -953,7 +952,7 @@ return { lame: lamejs, E: self.RebassEngine };
     bar(1); render();
     var where = outDir ? " They're in " + outDir.name + "." : " They're in your Downloads folder.";
     if (stopRequested) status("Stopped. " + done + " finished.");
-    else if (!failed) status((done === 1 ? "Your song is rebassed!" : "All " + done + " songs are rebassed!") + (done === 1 ? where.replace("They're", "It's") : where));
+    else if (!failed) status("All " + (done === 1 ? "1 song is" : done + " songs are") + " rebassed!" + where);
     else status(done + " done, " + failed + " failed. Hover a Failed song to see why.");
   }
 
