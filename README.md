@@ -6,11 +6,11 @@ https://github.com/user-attachments/assets/87ec9f90-a365-4121-b9f8-eef64979d995
 
 It's a free app for **Windows, Mac, Linux, Android, iPhone and iPad**. There's also **[Sub Lab Lite](https://uclark5067-debug.github.io/sub-lab/web/)**, a smaller version you can try in your browser. A Roblox version of the game is coming soon.
 
-**Latest version: [4.6.0](../../releases/latest)**
+**Latest version: [4.7.0](../../releases/latest)**
 
-> **On Android?** 4.6.0 installs right over 4.0.0 and keeps your builds. Still on 3.6 or older? It goes next to your old app. Open the old one, go to **Menu**, then **Share code**, copy it, and paste it in the new one.
+> **On Android?** 4.7.0 installs right over 4.0.0 and newer and keeps your builds. Still on 3.6 or older? It goes next to your old app. Open the old one, go to **Menu**, then **Share code**, copy it, and paste it in the new one.
 
-> **On 2.6 or older?** Your app can't tell you about updates, so download 4.6.0 below.
+> **On 2.6 or older?** Your app can't tell you about updates, so download 4.7.0 below.
 
 ## Play together
 
@@ -20,7 +20,7 @@ It's a free app for **Windows, Mac, Linux, Android, iPhone and iPad**. There's a
 
 The **Sub Lab public server** is always at the top (its code is `3QE-EYY`). Servers with a lock are private, so you need the code from the person who made it. You can make your own too, and pick if it's open to everybody or locked.
 
-It fits 8 cars at a time. Come find people to drive with in the **[Discord](https://discord.gg/6W7HmVggQk)**. Everybody needs 4.6.0 for the new maps and competitions.
+It fits 8 cars at a time. Come find people to drive with in the **[Discord](https://discord.gg/6W7HmVggQk)**. **Everybody needs 4.7.0 to play together,** and you need a free account to go online. Building and driving by yourself never needs one.
 
 > Anybody can join an open server. Devices connect straight to each other, so people in a room could find out your internet address.
 
@@ -45,12 +45,12 @@ Click your file to download it, or see everything on the [Releases page](../../r
 
 | System | File | How to open |
 |---|---|---|
-| Windows | [SubLab-4.6.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Windows.zip) | Right click it, pick **Extract All**, then run Sub Lab.exe inside the new folder. If it says ffmpeg.dll wasn't found, it's still in the zip. If Windows warns you, click More info, then Run anyway |
-| Mac (Apple chip, M1 or newer) | [SubLab-4.6.0-Mac-AppleSilicon.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Mac-AppleSilicon.zip) | Unzip, drag Sub Lab to Applications |
-| Mac (Intel) | [SubLab-4.6.0-Mac-Intel.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-Mac-Intel.zip) | Unzip, drag Sub Lab to Applications |
-| Linux | [SubLab-4.6.0.AppImage](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0.AppImage) | Make it executable and run it |
-| Debian / Ubuntu / Mint | [SubLab-4.6.0-deb.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0-deb.zip) | Unzip and install the .deb |
-| Android | [SubLab-4.6.0.apk](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.6.0/SubLab-4.6.0.apk) | Open it on your phone to install (it goes right over 4.0.0) |
+| Windows | [SubLab-4.7.0-Windows.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0-Windows.zip) | Right click it, pick **Extract All**, then run Sub Lab.exe inside the new folder. If it says ffmpeg.dll wasn't found, it's still in the zip. If Windows warns you, click More info, then Run anyway |
+| Mac (Apple chip, M1 or newer) | [SubLab-4.7.0-Mac-AppleSilicon.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0-Mac-AppleSilicon.zip) | Unzip, drag Sub Lab to Applications |
+| Mac (Intel) | [SubLab-4.7.0-Mac-Intel.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0-Mac-Intel.zip) | Unzip, drag Sub Lab to Applications |
+| Linux | [SubLab-4.7.0.AppImage](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0.AppImage) | Make it executable and run it |
+| Debian / Ubuntu / Mint | [SubLab-4.7.0-deb.zip](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0-deb.zip) | Unzip and install the .deb |
+| Android | [SubLab-4.7.0.apk](https://github.com/uclark5067-debug/sub-lab/releases/download/v4.7.0/SubLab-4.7.0.apk) | Open it on your phone to install (it goes right over 4.0.0) |
 | iPhone and iPad | [Sub Lab for iPhone](https://uclark5067-debug.github.io/sub-lab/ios/) | Open it in Safari, tap Share, then Add to Home Screen, and open it from the new icon |
 
 **Mac note:** the app isn't signed by Apple. The first time, right-click Sub Lab and choose **Open**. If macOS says the app is damaged, run this in Terminal:
@@ -60,6 +60,18 @@ xattr -cr "/Applications/Sub Lab.app"
 ```
 
 **Web:** try [Sub Lab Lite](https://uclark5067-debug.github.io/sub-lab/web/) without downloading anything.
+
+## What's new in 4.7.0
+
+- **Spotify is easy now:** press Start Spotify and go. No setup and no Premium needed (on a computer)
+- **Too much bass cracks your car.** Add body bracing, fix it with one button, or turn it off
+- **Voice chat** in private servers. Hold the button to talk
+- **Volume sliders** for every friend
+- **YouTube** in the in-game phone goes through your volume and EQ knobs, and it has its own volume (on a computer)
+- **Reset to stock,** with an undo button
+- **Accounts for online play,** so people who ruin it for everybody can be kept out
+- **Cuss words turn into stars** in chat, names and plates
+- **Fixed:** underglow going back to the old color
 
 ## What's new in 4.6.0
 

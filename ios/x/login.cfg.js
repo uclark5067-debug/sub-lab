@@ -1,2 +1,2 @@
 /*! Sub Lab. Copyright (c) 2026 uclark5067-debug. All rights reserved. This is not open source: no copying, changing, re-uploading or selling. */
-export const CFG={key:"",project:"",admin:""};
+export const CFG={key:"AIzaSyBI8C6-QOKf8rS340y1VhIlTFAb-3Kmi7U",project:"sublab-11bca",admin:"sublabofficial1@gmail.com"};
